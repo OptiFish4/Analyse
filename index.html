@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF4 Fangauswertung</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--surf:#fff;--tx:#191919;--tx2:#666;--grid:#e4e6ea;--line:#d5d8de;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--seq:#257de0;--warn:#b25e00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111214;--surf:#191919;--tx:#efefef;--tx2:#9c9c9c;--grid:#2b2d31;--line:#3a3d43;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--seq:#338ced;--warn:#e0a040}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px 20px 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--tx2);font-size:12px}
+main{padding:8px 20px 40px;max-width:1200px;margin:auto}
+.filter{display:flex;flex-wrap:wrap;gap:10px 16px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 14px;align-items:end}
+.filter label{display:flex;flex-direction:column;font-size:11px;color:var(--tx2);gap:2px}
+select,input,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.kpi b{display:block;font-size:22px;font-weight:600}.kpi span{font-size:12px;color:var(--tx2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card.breit{grid-column:1/-1}
+.note{font-size:12px;color:var(--tx2);margin:2px 0 8px}
+.warn{color:var(--warn)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--tx2);font-size:11px}
+.bar:hover{opacity:.8}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child,.l{text-align:left}
+th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
+.scroll{overflow:auto;max-height:420px}
+.tip{position:fixed;pointer-events:none;background:var(--surf);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;box-shadow:0 2px 8px #0003;display:none;z-index:9}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--tx2);flex-wrap:wrap;margin-bottom:4px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+#status{padding:6px 20px}
+</style>
+</head>
+<body>
+<header><h1>RF4 Fangauswertung</h1><span class="sub" id="stand"></span></header>
+<div id="status" class="sub"></div>
+<main>
+<div class="filter" id="filter">
+ <label>Von<input type="date" id="fVon"></label>
+ <label>Bis<input type="date" id="fBis"></label>
+ <label>Fischart<select id="fFisch"></select></label>
+ <label>Position<select id="fPos"><option value="alle">alle Fänge</option><option value="manuell">nur von Hand gesetzt (F5–F8)</option><option value="gesetzt">nur mit Position</option></select></label>
+ <label>Wert<select id="fMass"><option value="n">Anzahl Fänge</option><option value="gew">Ø Gewicht (g)</option><option value="silber">Silber je Fang (≈)</option><option value="ep">EP je Fang</option></select></label>
+ <button id="fReset">Zurücksetzen</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+ <section class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
+ <section class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
+ <section class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
+ <section class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
+ <section class="card"><h2>Köder je Position</h2><div class="note">Welcher Köder an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
+ <section class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
+ <section class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
+ <section class="card"><h2>Fischarten</h2><div class="scroll" id="tFisch"></div></section>
+ <section class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
+</div>
+</main>
+<div class="tip" id="tip"></div>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG=window.RF4_CONFIG||{};
+const POS=[1,2,3,4], POSFARBE={1:"var(--s1)",2:"var(--s2)",3:"var(--s3)",4:"var(--s4)",0:"var(--tx2)"};
+const POSNAME={1:"1 Pilker",2:"2 Gummimakk 6/0",3:"3 Gummimakk 8/0",4:"4 Gummimakk 10/0"};
+let ALLE=[], MONTAGEN={}, SORT={k:"zeit",r:-1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=0)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
+const kg=g=>g==null?"–":(g>=1000?fmt(g/1000,2)+" kg":fmt(g,0)+" g");
+const tip=$("tip");
+function tipShow(e,html){tip.innerHTML=html;tip.style.display="block";const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+12,innerWidth-w-8)+"px";tip.style.top=(e.clientY+14)+"px"}
+function tipHide(){tip.style.display="none"}
+
+/* ---------- Daten laden ---------- */
+async function holen(tabelle){
+  const out=[];const seite=1000;
+  for(let von=0;;von+=seite){
+    const r=await fetch(`${CFG.url}/rest/v1/${tabelle}?select=*&order=zeit.desc.nullslast&limit=${seite}&offset=${von}`,
+      {headers:{apikey:CFG.anon,Authorization:"Bearer "+CFG.anon}});
+    if(!r.ok)throw new Error(tabelle+": HTTP "+r.status);
+    const teil=await r.json();out.push(...teil);if(teil.length<seite)break;
+  }
+  return out;
+}
+function demoDaten(){
+  const arten=[["Kabeljau",2804],["Köhler",2410],["Steinköhler",8181],["Gestreifter Seewolf",7889],["Lumb",3506],["Schellfisch",3000],["Kleiner Rotbarsch",1200]];
+  const wetter=["wolke_sonne","Regen","Sonne","Nebel"],out=[];let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<260;i++){
+    const a=arten[Math.floor(R()*arten.length)],p=1+Math.floor(R()*4),t=[60,65,70,75,80,85][Math.floor(R()*6)]-(R()*3|0);
+    const g=Math.round(300+Math.pow(R(),2.2)*(a[0]=="Kabeljau"?6000:3000)*(1+(p>2?.3:0)));
+    const d=new Date(2026,11,5+Math.floor(i/26),18,Math.floor(R()*600));
+    out.push({id:"demo"+i,zeit:d.toISOString(),fisch:a[0],gewicht_g:g,gewicht:kg(g),ep:Math.round(g/6),position:R()<.1?null:p,
+      position_quelle:R()<.5?"manuell":"auto",tiefe_m:t,stunde:Math.floor(R()*24),wetter:wetter[Math.floor(R()*4)],
+      montage:"M00"+(1+Math.floor(i/90)),koeder:["Pilker","Gummimakk 6/0","Gummimakk 8/0","Gummimakk 10/0"][p-1],silber:Math.round(g/1000*a[1]*10)/10,silber_ungenau:R()<.1,temperatur:4+R()*3});
+  }
+  return out;
+}
+async function laden(){
+  $("status").textContent="Lade Daten …";
+  try{
+    if(!CFG.url||!CFG.anon||/[?&]demo/.test(location.search)){
+      ALLE=demoDaten();$("status").innerHTML='<span class="warn">Beispieldaten (zufällig erzeugt, keine echten Fänge).</span> Trage in config.js deine Datenbank ein, dann erscheinen deine Fänge.';
+    }else{
+      const [f,m]=await Promise.all([holen("faenge"),holen("montagen")]);
+      ALLE=f;MONTAGEN=Object.fromEntries(m.map(x=>[x.geraet+"|"+x.montage,x]));
+      $("status").textContent=ALLE.length?"":"Die Datenbank ist noch leer. Starte das Tool und fange einen Fisch.";
+    }
+  }catch(e){$("status").innerHTML='<span class="warn">Daten konnten nicht geladen werden: '+esc(e.message)+'</span>';ALLE=[]}
+  const zeiten=ALLE.map(x=>x.zeit).filter(Boolean).sort();
+  $("stand").textContent=zeiten.length?"letzter Fang: "+new Date(zeiten[zeiten.length-1]).toLocaleString("de-DE"):"";
+  const arten=[...new Set(ALLE.map(x=>x.fisch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  $("fFisch").innerHTML='<option value="">alle</option>'+arten.map(a=>`<option>${esc(a)}</option>`).join("");
+  zeichnen();
+}
+
+/* ---------- Filter / Kennzahlen ---------- */
+function auswahl(){
+  const von=$("fVon").value,bis=$("fBis").value,fi=$("fFisch").value,po=$("fPos").value;
+  return ALLE.filter(x=>{
+    const tag=x.zeit?new Date(x.zeit).toLocaleDateString("sv-SE"):"";
+    if(von&&tag<von)return false;if(bis&&tag>bis)return false;
+    if(fi&&x.fisch!==fi)return false;
+    if(po==="manuell"&&!(x.position&&x.position_quelle==="manuell"))return false;
+    if(po==="gesetzt"&&!x.position)return false;
+    return true;
+  });
+}
+function mass(liste){
+  const m=$("fMass").value,n=liste.length;
+  if(m==="n")return{v:n,txt:fmt(n),name:"Fänge"};
+  const sum=k=>liste.reduce((s,x)=>s+(+x[k]||0),0),mit=k=>liste.filter(x=>x[k]!=null).length;
+  const k={gew:"gewicht_g",silber:"silber",ep:"ep"}[m];
+  const v=mit(k)?sum(k)/mit(k):null;
+  return{v,txt:v==null?"–":fmt(v,m==="gew"?0:0),name:{gew:"Ø Gewicht (g)",silber:"Ø Silber je Fang",ep:"Ø EP je Fang"}[m]};
+}
+
+/* ---------- Diagramme ---------- */
+function balken(el,daten,{farbe="var(--seq)",hoehe=190,horizontal=false}={}){
+  // daten: [{label,v,txt,farbe?,tipp}]
+  const W=520,H=hoehe,L=36,B=24,T=8,R=6,max=nett(Math.max(1,...daten.map(d=>d.v||0)));
+  const bw=(W-L-R)/Math.max(daten.length,1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L-5}" y="${y+4}" text-anchor="end">${fmt(max*i/4,max<4?1:0)}</text>`}
+  daten.forEach((d,i)=>{
+    const h=Math.max(0,(H-T-B)*(d.v||0)/max),x=L+i*bw+bw*.15,w=bw*.7,y=H-B-h;
+    s+=`<g class="bar" data-i="${i}"><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>`+
+       (h>0?`<path d="M${x} ${H-B}V${y+4}Q${x} ${y} ${x+4} ${y}H${x+w-4}Q${x+w} ${y} ${x+w} ${y+4}V${H-B}Z" fill="${d.farbe||farbe}"/>`:"")+`</g>`;
+    if(daten.length<=14||i%2===0)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${esc(d.label)}</text>`;
+  });
+  el.innerHTML=s+"</svg>";
+  el.querySelectorAll(".bar").forEach(g=>{const d=daten[+g.dataset.i];
+    g.onmousemove=e=>tipShow(e,d.tipp||`${esc(d.label)}: <b>${d.txt??fmt(d.v)}</b>`);g.onmouseleave=tipHide});
+}
+function nett(m){if(m<4)return Math.ceil(m);const st=[1,2,2.5,5,10],e=Math.pow(10,Math.floor(Math.log10(m/4)));for(const f of st)if(f*e*4>=m)return f*e*4;return m}
+function gruppiere(liste,schluessel){const m=new Map();for(const x of liste){const k=schluessel(x);if(k==null||k==="")continue;(m.get(k)||m.set(k,[]).get(k)).push(x)}return m}
+function tabelle(el,kopf,zeilen){
+  el.innerHTML=zeilen.length?`<table><tr>${kopf.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${zeilen.map(z=>`<tr>${z.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`:'<div class="note">Keine Daten.</div>';
+}
+
+function zeichnen(){
+  const L=auswahl(),M=mass(L);
+  // Kennzahlen
+  const summe=k=>L.reduce((s,x)=>s+(+x[k]||0),0);
+  const mitPos=L.filter(x=>x.position),manuell=mitPos.filter(x=>x.position_quelle==="manuell");
+  $("kpis").innerHTML=[[fmt(L.length),"Fänge"],[kg(summe("gewicht_g")),"Gesamtgewicht"],[fmt(summe("silber"))+" ≈","Silber (geschätzt)"],[fmt(summe("ep")),"Erfahrungspunkte"],
+    [fmt(mitPos.length?100*manuell.length/mitPos.length:null)+" %","Positionen von Hand gesetzt"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+  // Positionen
+  const gp=gruppiere(L,x=>x.position);
+  $("posNote").innerHTML=`Wert: ${M.name}. `+(mitPos.length<L.length?`${L.length-mitPos.length} Fänge ohne Position sind nicht enthalten. `:"")+
+    ($("fPos").value==="alle"&&mitPos.length&&manuell.length<mitPos.length?'<span class="warn">Positionen der Automatik sind noch nicht zuverlässig; für gesicherte Zahlen oben „nur von Hand gesetzt“ wählen.</span>':"");
+  balken($("cPos"),POS.map(p=>{const l=gp.get(p)||[],m=mass(l);return{label:POSNAME[p],v:m.v||0,txt:m.txt,farbe:POSFARBE[p],tipp:`Position ${esc(POSNAME[p])}<br>Fänge: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b><br>Gesamtgewicht ${kg(l.reduce((s,x)=>s+(+x.gewicht_g||0),0))}`}}),{hoehe:210});
+  $("legPos").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:${POSFARBE[0]}"></i>ohne Position</span>`;
+  // Tiefe, gestapelt nach Position (Anzahl)
+  const tiefen=[...new Set(L.map(x=>x.tiefe_m).filter(t=>t!=null).map(Math.round))].sort((a,b)=>a-b);
+  stapel($("cTiefe"),tiefen,t=>L.filter(x=>x.tiefe_m!=null&&Math.round(x.tiefe_m)===t),t=>t);
+  // Stunde
+  balken($("cStunde"),Array.from({length:24},(_,h)=>{const l=L.filter(x=>x.stunde===h),m=mass(l);return{label:String(h),v:m.v||0,txt:m.txt,tipp:`${h}:00–${h}:59 Uhr<br>Fänge: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b>`}}));
+  // Wetter
+  const gw=[...gruppiere(L,x=>x.wetter)].map(([k,l])=>({label:k,l,m:mass(l)})).sort((a,b)=>(b.m.v||0)-(a.m.v||0));
+  balken($("cWetter"),gw.map(g=>({label:g.label,v:g.m.v||0,txt:g.m.txt,tipp:`${esc(g.label)}<br>Fänge: <b>${g.l.length}</b><br>${esc(M.name)}: <b>${g.m.txt}</b>`})),{hoehe:190});
+  // Köder
+  const gk=[...gruppiere(L.filter(x=>x.position&&x.koeder),x=>x.position+"|"+x.koeder)].map(([k,l])=>[k.split("|"),l]).sort((a,b)=>a[0][0]-b[0][0]||b[1].length-a[1].length);
+  tabelle($("tKoeder"),["Position","Köder","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>[esc(POSNAME[k[0]]||k[0]),`<span class="l">${esc(k[1])}</span>`,l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  // Montagen
+  const gm=[...gruppiere(L,x=>x.montage)].sort((a,b)=>a[0].localeCompare(b[0]));
+  tabelle($("tMontage"),["Periode","Seit","Fänge","Ø Gewicht","Silber ≈"],gm.map(([k,l])=>{const d=MONTAGEN[(l[0].geraet||"")+"|"+k];return[esc(k),esc((d&&d.daten&&d.daten.von)||"–"),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]}));
+  // Heatmap
+  heat($("cHeat"),L,tiefen);
+  // Arten
+  const ga=[...gruppiere(L,x=>x.fisch)].sort((a,b)=>b[1].length-a[1].length);
+  tabelle($("tFisch"),["Fisch","Fänge","Ø Gewicht","Max","Silber ≈"],ga.map(([k,l])=>[esc(k),l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  liste(L);
+}
+function mass0(l,k){const w=l.filter(x=>x[k]!=null);return w.length?w.reduce((s,x)=>s+(+x[k]),0)/w.length:null}
+function stapel(el,tiefen,holen,beschr){
+  if(!tiefen.length){el.innerHTML='<div class="note">Keine Tiefenwerte.</div>';return}
+  const W=520,H=200,Lm=36,B=24,T=8,R=6,teile=tiefen.map(t=>({t,l:holen(t)})),max=nett(Math.max(1,...teile.map(x=>x.l.length))),bw=(W-Lm-R)/teile.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);s+=`<line x1="${Lm}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${Lm-5}" y="${y+4}" text-anchor="end">${fmt(max*i/4,max<4?1:0)}</text>`}
+  teile.forEach((d,i)=>{let y=H-B;const x=Lm+i*bw+bw*.15,w=bw*.7;
+    s+=`<g class="bar" data-i="${i}"><rect x="${Lm+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>`;
+    for(const p of [1,2,3,4,0]){const n=d.l.filter(x=>(x.position||0)===p).length;if(!n)continue;const h=(H-T-B)*n/max;y-=h;s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h-2,1)}" rx="2" fill="${POSFARBE[p]}"/>`}
+    s+=`</g>`+(teile.length<=16||i%2===0?`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${d.t}</text>`:"")});
+  el.innerHTML=s+"</svg>";
+  el.querySelectorAll(".bar").forEach(g=>{const d=teile[+g.dataset.i];
+    g.onmousemove=e=>tipShow(e,`${d.t} m: <b>${d.l.length}</b> Fänge`+POS.map(p=>`<br>${POSNAME[p]}: ${d.l.filter(x=>x.position===p).length}`).join("")+`<br>ohne Position: ${d.l.filter(x=>!x.position).length}`);
+    g.onmouseleave=tipHide});
+}
+function heat(el,L,tiefen){
+  if(!tiefen.length){el.innerHTML='<div class="note">Keine Tiefenwerte.</div>';return}
+  const zell=(p,t)=>L.filter(x=>x.position===p&&x.tiefe_m!=null&&Math.round(x.tiefe_m)===t).length;
+  const max=Math.max(1,...POS.flatMap(p=>tiefen.map(t=>zell(p,t))));
+  el.innerHTML=`<table><tr><th>Position</th>${tiefen.map(t=>`<th>${t}</th>`).join("")}</tr>`+POS.map(p=>`<tr><td>${POSNAME[p]}</td>${tiefen.map(t=>{const n=zell(p,t),a=n/max;
+    return`<td style="background:color-mix(in srgb,var(--seq) ${Math.round(a*85)}%,transparent);color:${a>.55?"#fff":"var(--tx)"}">${n||""}</td>`}).join("")}</tr>`).join("")+"</table>";
+}
+function liste(L){
+  const sp=[["zeit","Zeit"],["fisch","Fisch"],["gewicht_g","Gewicht"],["position","Pos."],["tiefe_m","Tiefe"],["stunde","Std."],["wetter","Wetter"],["koeder","Köder"],["silber","Silber ≈"],["ep","EP"]];
+  const z=[...L].sort((a,b)=>{const x=a[SORT.k],y=b[SORT.k];if(x==null)return 1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*SORT.r}).slice(0,300);
+  const el=$("tListe");
+  el.innerHTML=`<table><tr>${sp.map(([k,n])=>`<th class="${["fisch","wetter","koeder"].includes(k)?"l":""}" data-k="${k}">${n}${SORT.k===k?(SORT.r>0?" ▲":" ▼"):""}</th>`).join("")}</tr>`+z.map(x=>`<tr>
+   <td>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):"–"}</td><td class="l">${esc(x.fisch)}</td><td>${kg(x.gewicht_g)}</td>
+   <td>${x.position?x.position+(x.position_quelle==="auto"?"*":""):"–"}</td><td>${x.tiefe_m??"–"}</td><td>${x.stunde??"–"}</td><td class="l">${esc(x.wetter)}</td><td class="l">${esc(x.koeder)}</td>
+   <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">* Position von der Automatik · ? Silber ungenau geschätzt</div>`;
+  el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
+}
+["fVon","fBis","fFisch","fPos","fMass"].forEach(id=>$(id).addEventListener("change",zeichnen));
+$("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen()};
+laden();
+</script>
+</body>
+</html>
