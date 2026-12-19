@@ -86,7 +86,7 @@ function tipHide(){tip.style.display="none"}
 async function holen(tabelle){
   const out=[];const seite=1000;
   for(let von=0;;von+=seite){
-    const r=await fetch(`${CFG.url}/rest/v1/${tabelle}?select=*&order=zeit.desc.nullslast&limit=${seite}&offset=${von}`,
+    const r=await fetch(`${CFG.url}/rest/v1/${tabelle}?select=*&order=${tabelle==="faenge"?"zeit":"aktualisiert"}.desc.nullslast&limit=${seite}&offset=${von}`,
       {headers:{apikey:CFG.anon,Authorization:"Bearer "+CFG.anon}});
     if(!r.ok)throw new Error(tabelle+": HTTP "+r.status);
     const teil=await r.json();out.push(...teil);if(teil.length<seite)break;
