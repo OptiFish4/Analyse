@@ -39,6 +39,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .leg{display:flex;gap:12px;font-size:12px;color:var(--tx2);flex-wrap:wrap;margin-bottom:4px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 #status{padding:6px 20px}
+.karte{max-width:900px;margin:auto}.karte circle{cursor:default}
 </style>
 </head>
 <body>
@@ -55,6 +56,10 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
+ <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel). Farbe = Position; Maus über einen Punkt zeigt den Fang.</div>
+  <div class="leg" id="legKarte"></div>
+  <label class="note">Ausschnitt <select id="kZoom"><option value="fang">auf die Fänge zoomen</option><option value="ganz">ganze Karte</option></select></label>
+  <div id="cKarte"></div></section>
  <section class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
  <section class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
  <section class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
@@ -101,7 +106,7 @@ function demoDaten(){
     const g=Math.round(300+Math.pow(R(),2.2)*(a[0]=="Kabeljau"?6000:3000)*(1+(p>2?.3:0)));
     const d=new Date(2026,11,5+Math.floor(i/26),18,Math.floor(R()*600));
     out.push({id:"demo"+i,zeit:d.toISOString(),fisch:a[0],gewicht_g:g,gewicht:kg(g),ep:Math.round(g/6),position:R()<.1?null:p,
-      position_quelle:R()<.5?"manuell":"auto",tiefe_m:t,stunde:Math.floor(R()*24),wetter:wetter[Math.floor(R()*4)],
+      position_quelle:R()<.5?"manuell":"auto",koordinaten:Math.round(560+R()*120)+":"+Math.round(560+R()*90),tiefe_m:t,stunde:Math.floor(R()*24),wetter:wetter[Math.floor(R()*4)],
       montage:"M00"+(1+Math.floor(i/90)),koeder:["Pilker","Gummimakk 6/0","Gummimakk 8/0","Gummimakk 10/0"][p-1],silber:Math.round(g/1000*a[1]*10)/10,silber_ungenau:R()<.1,temperatur:4+R()*3});
   }
   return out;
@@ -200,7 +205,33 @@ function zeichnen(){
   // Arten
   const ga=[...gruppiere(L,x=>x.fisch)].sort((a,b)=>b[1].length-a[1].length);
   tabelle($("tFisch"),["Fisch","Fänge","Ø Gewicht","Max","Silber ≈"],ga.map(([k,l])=>[esc(k),l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  karte(L);
   liste(L);
+}
+
+/* ---------- Karte ---------- */
+// Kalibrierung: Pixel der Kartendatei karte.jpg (904 x 896) <-> Spielkoordinaten.
+// Oben links (Pixel 35,33) = 001:994, unten rechts (Pixel 865,863) = 996:000 (x:y, y waechst nach Norden).
+const KARTE={datei:"karte.jpg",breite:904,hoehe:896,px0:35,py0:33,px1:865,py1:863,x0:1,x1:996,y0:994,y1:0};
+function koordPixel(x,y){return[KARTE.px0+(x-KARTE.x0)/(KARTE.x1-KARTE.x0)*(KARTE.px1-KARTE.px0),KARTE.py0+(y-KARTE.y0)/(KARTE.y1-KARTE.y0)*(KARTE.py1-KARTE.py0)]}
+function karte(L){
+  const el=$("cKarte");
+  const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
+  $("legKarte").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:#fff;border:1px solid #888"></i>ohne Position</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`;
+  let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
+  if($("kZoom").value==="fang"&&pkt.length){
+    const xs=pkt.map(q=>q.p[0]),ys=pkt.map(q=>q.p[1]);
+    const rand=40,x0=Math.min(...xs)-rand,x1=Math.max(...xs)+rand,y0=Math.min(...ys)-rand,y1=Math.max(...ys)+rand;
+    const cx=(x0+x1)/2,cy=(y0+y1)/2;vw=Math.max(x1-x0,(y1-y0)*1.4,160);vh=vw/1.4;     // Seitenverhaeltnis 1,4
+    vx=Math.min(Math.max(cx-vw/2,0),KARTE.breite-vw);vy=Math.min(Math.max(cy-vh/2,0),KARTE.hoehe-vh);
+    if(vw>KARTE.breite){vx=0;vy=0;vw=KARTE.breite;vh=KARTE.hoehe}
+  }
+  const r=vw/KARTE.breite*4.2;
+  el.innerHTML=`<div class="karte"><svg viewBox="${vx} ${vy} ${vw} ${vh}"><image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
+    pkt.map((q,i)=>`<circle data-i="${i}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="${q.x.position?POSFARBE[q.x.position]:"#fff"}" fill-opacity=".85" stroke="#000" stroke-opacity=".55" stroke-width="${(r/4).toFixed(2)}"/>`).join("")+`</svg></div>`;
+  el.querySelectorAll("circle").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
+    c.onmousemove=e=>tipShow(e,`<b>${esc(x.fisch)}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):""}<br>Koordinaten ${esc(q.k)}<br>Tiefe ${x.tiefe_m??"–"} m · Position ${x.position?esc(POSNAME[x.position]):"–"}`);
+    c.onmouseleave=tipHide});
 }
 function mass0(l,k){const w=l.filter(x=>x[k]!=null);return w.length?w.reduce((s,x)=>s+(+x[k]),0)/w.length:null}
 function stapel(el,tiefen,holen,beschr){
@@ -234,7 +265,7 @@ function liste(L){
    <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">* Position von der Automatik · ? Silber ungenau geschätzt</div>`;
   el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
 }
-["fVon","fBis","fFisch","fPos","fMass"].forEach(id=>$(id).addEventListener("change",zeichnen));
+["fVon","fBis","fFisch","fPos","fMass","kZoom"].forEach(id=>$(id).addEventListener("change",zeichnen));
 $("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen()};
 laden();
 </script>
