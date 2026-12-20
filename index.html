@@ -60,7 +60,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 <div class="grid">
  <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel). Farbe = Position; Maus über einen Punkt zeigt den Fang.</div>
   <div class="leg" id="legKarte"></div>
-  <label class="note">Ausschnitt <select id="kZoom"><option value="fang">auf die Fänge zoomen</option><option value="ganz">ganze Karte</option></select></label>
+  <label class="note"><input type="checkbox" id="kGebiete" checked> Empfohlene Gebiete</label> &nbsp; <label class="note">Ausschnitt <select id="kZoom"><option value="fang">auf die Fänge zoomen</option><option value="ganz">ganze Karte</option></select></label>
   <div id="cKarte"></div></section>
  <section class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
  <section class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
@@ -259,10 +259,15 @@ function zeichnen(){
 // Oben links (Pixel 35,33) = 001:994, unten rechts (Pixel 865,863) = 996:000 (x:y, y waechst nach Norden).
 const KARTE={datei:"karte.jpg",breite:904,hoehe:896,px0:35,py0:33,px1:865,py1:863,x0:1,x1:996,y0:994,y1:0};
 function koordPixel(x,y){return[KARTE.px0+(x-KARTE.x0)/(KARTE.x1-KARTE.x0)*(KARTE.px1-KARTE.px0),KARTE.py0+(y-KARTE.y0)/(KARTE.y1-KARTE.y0)*(KARTE.py1-KARTE.py0)]}
+// Empfohlene Gebiete (aus den Fanglisten 12.12., 13.12., 19.12.: Faenge pro Stunde bei durchgehendem Driften)
+const GEBIETE=[
+ {n:"1",name:"Nordwest",x0:437,x1:483,y0:336,y1:365,info:"ca. 47–55 Fänge/h · Tiefe 30–35 m · viele kleine Fische"},
+ {n:"2",name:"Mitte",x0:492,x1:543,y0:522,y1:576,info:"ca. 41 Fänge/h · Tiefe 50–55 m · Ø 15,6 Silber/Fang"},
+ {n:"3",name:"Südost",x0:689,x1:737,y0:578,y1:623,info:"ca. 39–44 Fänge/h · Tiefe 75 m · Ø 12,0 Silber/Fang"}];
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
-  $("legKarte").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:#fff;border:1px solid #888"></i>ohne Position</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`;
+  $("legKarte").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:#fff;border:1px solid #888"></i>ohne Position</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`+($("kGebiete").checked?GEBIETE.map(G=>`<span><i style="background:#ffd400;border:1px solid #000"></i>${G.n} ${G.name}</span>`).join(""):"");
   let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
   if($("kZoom").value==="fang"&&pkt.length){
     const xs=pkt.map(q=>q.p[0]),ys=pkt.map(q=>q.p[1]);
@@ -273,8 +278,12 @@ function karte(L){
   }
   const r=vw/KARTE.breite*4.2;
   el.innerHTML=`<div class="karte"><svg viewBox="${vx} ${vy} ${vw} ${vh}"><image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
+    ($("kGebiete").checked?GEBIETE.map((G,i)=>{const a=koordPixel(G.x0,G.y1),z=koordPixel(G.x1,G.y0),w=z[0]-a[0],h=z[1]-a[1],f=vw/KARTE.breite;
+      return `<g class="gebiet" data-g="${i}"><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#ffd400" fill-opacity=".18" stroke="#000" stroke-width="${(f*3.4).toFixed(2)}" stroke-opacity=".7"/><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#ffd400" stroke-width="${(f*1.8).toFixed(2)}" stroke-dasharray="${(f*6).toFixed(1)} ${(f*3).toFixed(1)}"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(f*9).toFixed(1)}" fill="#ffd400" stroke="#000" stroke-width="${(f*1.2).toFixed(2)}"/><text x="${a[0].toFixed(1)}" y="${(a[1]+f*3.8).toFixed(1)}" text-anchor="middle" font-size="${(f*11).toFixed(1)}" font-weight="700" fill="#000">${G.n}</text></g>`}).join(""):"")+
     pkt.map((q,i)=>`<circle data-i="${i}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="${q.x.position?POSFARBE[q.x.position]:"#fff"}" fill-opacity=".85" stroke="#000" stroke-opacity=".55" stroke-width="${(r/4).toFixed(2)}"/>`).join("")+`</svg></div>`;
-  el.querySelectorAll("circle").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
+  el.querySelectorAll(".gebiet").forEach(g=>{const G=GEBIETE[+g.dataset.g];
+    g.onmousemove=e=>tipShow(e,`<b>Gebiet ${G.n} · ${G.name}</b><br>Koordinaten ${G.x0}–${G.x1} : ${G.y0}–${G.y1}<br>${G.info}`);g.onmouseleave=tipHide});
+  el.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
     c.onmousemove=e=>tipShow(e,`<b>${esc(x.fisch)}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):""}<br>Koordinaten ${esc(q.k)}<br>Tiefe ${x.tiefe_m??"–"} m · Position ${x.position?esc(POSNAME[x.position]):"–"}`);
     c.onmouseleave=tipHide});
 }
@@ -310,7 +319,7 @@ function liste(L){
    <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">* Position von der Automatik · ? Silber ungenau geschätzt</div>`;
   el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
 }
-["fVon","fBis","fFisch","fPos","fMass","kZoom"].forEach(id=>$(id).addEventListener("change",zeichnen));
+["fVon","fBis","fFisch","fPos","fMass","kZoom","kGebiete"].forEach(id=>$(id).addEventListener("change",zeichnen));
 $("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen()};
 laden();
 </script>
