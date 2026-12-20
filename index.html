@@ -46,7 +46,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .sb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf)}
 .sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}
 .sbk{padding:8px 12px 12px}.sbk h3{margin:0;font-size:16px}.sbk h4{margin:10px 0 2px;font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
-.sbtxt{font-size:12px;color:var(--tx2);margin:2px 0 4px}.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
+.perlenzu{white-space:nowrap}.sbtxt{font-size:12px;color:var(--tx2);margin:2px 0 4px}.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
 .sbzahlen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sbzahlen div{background:var(--bg);border-radius:8px;padding:6px 10px}
 .sbzahlen b{display:block;font-size:20px;font-weight:600}.sbzahlen span{font-size:11px;color:var(--tx2)}
 .sb ol{margin:0;padding-left:18px}.sb li{margin:1px 0}.mut{color:var(--tx2);font-size:12px}.sbwet{font-size:13px}
@@ -326,6 +326,13 @@ function beste(art,alle,key,k=3,glaett=8){
     .filter(r=>r.c>=(n>=40?3:n>=8?2:1)).sort((a,b)=>b.s-a.s||b.c-a.c).slice(0,k);
 }
 const zelle=x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");if(!m)return null;const a=Math.floor(+m[1]/50)*50,b=Math.floor(+m[2]/50)*50;return`${a}|${b}`};
+/* häufigste Perlenkombination zu einem Köder (aus den Fängen dieser Art), als Farbpunkte */
+function perlenZu(L,koeder){
+  const m=new Map();
+  for(const x of L){if(x.koeder!==koeder||!x.perlen||!x.perlen.length)continue;const k=x.perlen.join("|");(m.get(k)||m.set(k,{n:0,p:x.perlen}).get(k)).n++}
+  const b=[...m.values()].sort((a,c)=>c.n-a.n)[0];
+  return b?` <span class="perlenzu" title="häufigste Perlen mit diesem Köder">${perlenHtml(b.p)}</span>`:"";
+}
 function steckbriefe(){
   const el=$("steckbriefe");if(!el)return;
   const filter=($("sbSuche").value||"").toLowerCase();
@@ -352,7 +359,7 @@ function steckbriefe(){
       <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
       <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
       <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
-      <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v))}
+      <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v)+perlenZu(L,r.v))}
     </div></article>`}).join("");
 }
 
