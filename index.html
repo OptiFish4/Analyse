@@ -46,7 +46,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .sb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf)}
 .sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}
 .sbk{padding:8px 12px 12px}.sbk h3{margin:0;font-size:16px}.sbk h4{margin:10px 0 2px;font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
-.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
+.sbtxt{font-size:12px;color:var(--tx2);margin:2px 0 4px}.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
 .sbzahlen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sbzahlen div{background:var(--bg);border-radius:8px;padding:6px 10px}
 .sbzahlen b{display:block;font-size:20px;font-weight:600}.sbzahlen span{font-size:11px;color:var(--tx2)}
 .sb ol{margin:0;padding-left:18px}.sb li{margin:1px 0}.mut{color:var(--tx2);font-size:12px}.sbwet{font-size:13px}
@@ -165,35 +165,36 @@ function demoDaten(){
   return out;
 }
 /* ---------- Steckbriefe ----------
-   Alle Fischbilder sind eigene, schematische Zeichnungen (SVG, im Code erzeugt) - keine Grafiken aus dem Spiel. */
-const FISCHE={ // Grundform + Farben; h = halbe Körperhöhe in px (Länge ca. 156 px)
- "Wittling":{h:17,a:.8,r:"#b9a26c",b:"#ece7d6",f:"#9d8a55",d:3,af:2,fleck:"brust",auge:5},
- "Blauer Wittling":{h:13,a:.85,r:"#5d7690",b:"#dfe6ea",f:"#5d7690",d:2,af:2,auge:6.5},
- "Köhler":{h:17,a:.8,r:"#3f4f43",b:"#cdd2c4",f:"#3a463d",d:3,af:2,schw:"mond",auge:4.5},
- "Steinköhler":{h:18,a:.8,r:"#76703f",b:"#ddd8bd",f:"#6b6538",d:3,af:2,auge:4.5},
- "Schellfisch":{h:18,a:.78,r:"#7d6e7a",b:"#e3e3e6",f:"#6a5c68",d:3,af:2,fleck:"schulter",ll:"#222",auge:4.5},
- "Atlantischer Kabeljau":{h:21,a:.78,r:"#8c7c4b",b:"#ebe5cf",f:"#7d6e41",d:3,af:2,bart:1,streifen:"punkte",auge:4.5},
- "Europäischer Seehecht":{h:14,a:.85,r:"#6e767b",b:"#d9dcdb",f:"#5f676c",d:2,af:1,maul:1.4,auge:5},
- "Lumb":{h:15,a:.9,r:"#9b6d47",b:"#d8b78d",f:"#8a5c3a",d:2,af:1,lang:1,schw:"rund",bart:1,auge:3.8},
- "Makrele":{h:15,a:.85,r:"#2e7078",b:"#e8ecea",f:"#2e5c66",d:2,af:1,streifen:"zickzack",finlets:1,auge:5},
- "Makrelenhecht":{h:9,a:.9,r:"#386f86",b:"#dfe7e8",f:"#386f86",d:1,af:1,schnabel:10,finlets:1,auge:3.6,ll:"#8fb4c0"},
- "Atlantischer Hering":{h:17,a:.85,r:"#3f6b8e",b:"#e6ecef",f:"#3f6b8e",d:1,af:1,auge:5,schw:"gabel"},
- "Europäische Sardine":{h:15,a:.85,r:"#2e5a7c",b:"#e8edf0",f:"#3b6a8d",d:1,af:1,streifen:"seitenpunkte",auge:5.5},
- "Kleiner Rotbarsch":{h:22,a:.78,r:"#e0502b",b:"#f4a27c",f:"#cf4524",d:1,af:1,stachel:1,auge:7.5,maul:1.2},
- "Tiefenrotbarsch":{h:22,a:.78,r:"#c9452a",b:"#eb9a7a",f:"#b53c22",d:1,af:1,stachel:1,auge:8.5,maul:1.2},
- "Seeskorpion":{h:19,a:.55,b2:1.3,r:"#7a5f45",b:"#c9b496",f:"#6e5339",d:2,af:1,kopf:.55,streifen:"flecken",stachel:1,auge:5.5,maul:1.5},
- "Aalmutter":{h:10,a:.9,r:"#a89257",b:"#d7c88f",f:"#98834b",d:1,af:1,lang:1,schw:"rund",durch:1,auge:3.4},
- "Gestreifter Seewolf":{h:16,a:.6,b2:1.2,r:"#7c8087",b:"#a9acb0",f:"#6a6e75",d:1,af:1,kopf:.35,lang:1,durch:1,schw:"rund",streifen:"baender",auge:4.2,maul:1.3},
- "Gefleckter Seewolf":{h:16,a:.6,b2:1.2,r:"#8b8478",b:"#b8b2a4",f:"#756e62",d:1,af:1,kopf:.35,lang:1,durch:1,schw:"rund",streifen:"flecken",auge:4.2,maul:1.3},
- "Dornhai":{typ:"hai",r:"#6c7882",b:"#eef1f2",f:"#5c6872"},
- "Seehase":{h:34,a:1,b2:.55,r:"#6d7b69",b:"#b9c2a8",f:"#60705c",d:1,af:1,schw:"rund",kurz:1,streifen:"hoecker",auge:4.5},
- "Gemeiner Kalmar":{typ:"kalmar",r:"#c58f8a",b:"#ead2c6"},
- "Scholle":{typ:"platt",rx:70,ry:42,r:"#8a7a5a",b:"#d9d0b8",punkte:"#e8703a"},
- "Doggerscharbe":{typ:"platt",rx:62,ry:40,r:"#9b8a66",b:"#d9d0b8"},
- "Steinbutt":{typ:"platt",rx:56,ry:50,r:"#7e7358",b:"#d9d0b8",hoecker:1},
- "Heilbutt":{typ:"platt",rx:80,ry:32,r:"#4f5a4a",b:"#e6e6dc",raute:1},
- "Schwertfisch":{h:17,a:.8,r:"#4c5d78",b:"#d3d6dc",f:"#3f4f68",d:1,af:1,schnabel:40,x0:52,schw:"mond",auge:5.5,rueckenhoch:1},
- "Gotteslachs":{typ:"scheibe",r:"#4e6d86",b:"#d9777d",f:"#d8454f"}
+   Alle Fischbilder sind eigene, schematische Zeichnungen (SVG, im Code erzeugt) nach Beschreibungen aus der Fischkunde
+   (Körperform, Flossen, Färbung, Merkmale) - keine Fotos und keine Grafiken aus dem Spiel. */
+const FISCHE={ // h = halbe Körperhöhe in px (Länge ca. 156 px); txt = Kennzeichen
+ "Wittling":{h:16,a:.8,r:"#b8a36e",b:"#eee9da",f:"#a08c56",d:3,af:2,fleck:"brust",auge:5,ll:"rgba(90,70,30,.45)",txt:"Dorschfisch ohne Bartfaden, dunkler Fleck am Brustflossenansatz, drei Rücken- und zwei Afterflossen."},
+ "Blauer Wittling":{h:12.5,a:.85,r:"#4f7390",b:"#e2e9ec",f:"#5d7d96",d:3,af:2,auge:7,schw:"gabel",txt:"Schlank, blaugrüner Rücken, sehr große Augen, tief gegabelte Schwanzflosse."},
+ "Köhler":{h:17,a:.8,r:"#3b4b3d",b:"#cfd4c6",f:"#37433a",d:3,af:2,schw:"mond",auge:4.5,ll:"rgba(235,235,200,.85)",txt:"Dunkel olivgrüner Rücken, gerade helle Seitenlinie, kaum Bartfaden, geschwungene Schwanzflosse."},
+ "Steinköhler":{h:18,a:.8,r:"#7b7340",b:"#e0dbbf",f:"#6b6538",d:3,af:2,auge:4.5,llbogen:1,unterbiss:1,ll:"rgba(60,50,20,.5)",txt:"Unterkiefer ragt vor, Seitenlinie bogenförmig, goldbrauner Rücken."},
+ "Schellfisch":{h:18,a:.78,r:"#7e6f7c",b:"#e6e6ea",f:"#6a5c68",d:3,af:2,fleck:"schulter",ll:"#1e1e1e",auge:4.5,hohed:1,txt:"Schwarze Seitenlinie, dunkler „Daumenabdruck“ über der Brustflosse, hohe erste Rückenflosse."},
+ "Atlantischer Kabeljau":{h:21,a:.78,r:"#8f7f4d",b:"#ece6d0",f:"#7d6e41",d:3,af:2,bart:1.6,streifen:"punkte",schw:"gerade",llbogen:1,ll:"rgba(240,235,210,.8)",auge:4.5,txt:"Gefleckt, großer Bartfaden am Kinn, helle bogige Seitenlinie, fast gerade Schwanzflosse."},
+ "Europäischer Seehecht":{h:13.5,a:.85,r:"#6d767c",b:"#dadddc",f:"#5f676c",d:2,af:1,maul:1.4,grossmaul:1,dd2:1,auge:5,schw:"gerade",txt:"Schlank, silbergrau, großes Maul mit kräftigen Zähnen, zweite Rückenflosse lang."},
+ "Lumb":{h:15,a:.9,r:"#9a6c47",b:"#d9b98e",f:"#8a5c3a",d:2,af:1,lang:1,schw:"rund",bart:1.3,weissrand:1,auge:3.8,txt:"Rotbraun, eine lange Rücken- und Afterflosse, runde Schwanzflosse, alle Flossen weiß gesäumt."},
+ "Makrele":{h:15,a:.85,r:"#2b7078",b:"#eceeea",f:"#2e5c66",d:2,af:1,streifen:"zickzack",finlets:1,auge:5,dd2:2,txt:"Blaugrüner Rücken mit dunklen Wellenlinien, silberner Bauch, zwei getrennte Rückenflossen, Flößchen vor dem Schwanz."},
+ "Makrelenhecht":{h:7.5,a:.9,r:"#3b7490",b:"#e4ecee",f:"#3b7490",d:1,af:1,schnabel:9,finlets:1,auge:3.6,ll:"rgba(190,215,225,.95)",dpos:[[.66,.78,6]],apos:[[.62,.78,6]],txt:"Sehr schlank, Unterkiefer schnabelartig verlängert, Rücken- und Afterflosse weit hinten, Flößchen."},
+ "Atlantischer Hering":{h:17,a:.85,r:"#3d6a8c",b:"#e8edf0",f:"#3f6b8e",d:1,af:1,auge:5,schw:"gabel",txt:"Blaugrüner Rücken, silberne Flanken, eine Rückenflosse, keine Seitenlinie, gegabelter Schwanz."},
+ "Europäische Sardine":{h:15,a:.85,r:"#2e5a7c",b:"#ecf0f2",f:"#3b6a8d",d:1,af:1,streifen:"seitenpunkte",auge:5.5,kiemen:"#d9c27a",txt:"Rundlich-schlank, Reihe dunkler Punkte entlang der Flanke, goldener Kiemendeckel."},
+ "Kleiner Rotbarsch":{h:21,a:.75,r:"#e2562f",b:"#f6b08c",f:"#d04a26",d:1,af:1,stachel:1,auge:7.5,maul:1.2,sattel:1,txt:"Leuchtend rot bis orange, große Augen, stachelige Rückenflosse, dunkle Flecken unter der Rückenflosse."},
+ "Tiefenrotbarsch":{h:22,a:.75,r:"#c4412a",b:"#e99575",f:"#ac3820",d:1,af:1,stachel:1,auge:8.5,maul:1.2,kiemen:"#7a2a22",txt:"Tiefseeform, dunkleres Rot, sehr große Augen, kräftiger Kopf, stachelige Rückenflosse."},
+ "Seeskorpion":{h:19,a:.55,b2:1.3,r:"#7a5f45",b:"#d0a070",f:"#6e5339",d:2,af:1,kopf:.6,streifen:"flecken",stachel:1,auge:5.5,maul:1.7,dornen:1,pf:1.9,schw:"rund",txt:"Riesiger Kopf mit Dornen am Kiemendeckel, breites Maul, große Brustflossen, marmoriert."},
+ "Aalmutter":{h:9.5,a:.9,r:"#a89257",b:"#d9ca90",f:"#98834b",d:1,af:1,lang:1,schw:"rund",durch:1,auge:3.4,streifen:"flecken",fc:"rgba(90,70,20,.5)",txt:"Aalartig gestreckt, Rücken-, Schwanz- und Afterflosse gehen ineinander über, dicke Lippen."},
+ "Gestreifter Seewolf":{h:16,a:.6,b2:1.2,r:"#7c8088",b:"#aaadb2",f:"#6a6e75",d:1,af:1,kopf:.4,lang:1,durch:1,schw:"rund",streifen:"baender",auge:4.2,maul:1.4,zaehne:1,txt:"Kräftiger Kopf mit starken Zähnen, dunkle Querbinden, lange Rückenflosse."},
+ "Gefleckter Seewolf":{h:16,a:.6,b2:1.2,r:"#8b8478",b:"#bab4a6",f:"#756e62",d:1,af:1,kopf:.4,lang:1,durch:1,schw:"rund",streifen:"flecken",fc:"rgba(30,28,25,.55)",auge:4.2,maul:1.4,zaehne:1,txt:"Wie der Seewolf, aber unregelmäßige dunkle Flecken statt Querbinden."},
+ "Dornhai":{typ:"hai",r:"#6c7882",b:"#f0f2f2",f:"#5c6872",txt:"Schiefergrau mit weißen Punkten, zwei Rückenflossen mit je einem Stachel, weißer Bauch."},
+ "Seehase":{h:33,a:1,b2:.55,r:"#69796a",b:"#b9c2a8",f:"#60705c",d:1,af:1,schw:"rund",kurz:1,streifen:"hoecker",auge:4.5,scheibe:1,txt:"Rundlich mit Höckerreihen, Haftscheibe an der Bauchseite, blaugrüne Haut."},
+ "Gemeiner Kalmar":{typ:"kalmar",r:"#c9928a",b:"#ecd6c8",txt:"Schlanker Mantel mit rautenförmigem Flossensaum, acht Arme und zwei lange Fangarme."},
+ "Scholle":{typ:"platt",rx:68,ry:42,r:"#8a7a58",b:"#e0d8c0",punkte:"#e8602a",spiegel:1,leiste:1,txt:"Rechtsäugiger Plattfisch, leuchtend orange Punkte, Knochenleiste hinter den Augen."},
+ "Doggerscharbe":{typ:"platt",rx:64,ry:38,r:"#a08d68",b:"#e0d8c0",spiegel:1,maulgross:1,txt:"Ovaler, rechtsäugiger Plattfisch, bräunlich, großes Maul, raue Schuppen."},
+ "Steinbutt":{typ:"platt",rx:56,ry:52,r:"#7d7258",b:"#e0d8c0",hoecker:1,txt:"Fast kreisrunder, linksäugiger Plattfisch mit Knochenhöckern, sandbraun gefleckt."},
+ "Heilbutt":{typ:"platt",rx:78,ry:30,r:"#4d5a48",b:"#e8e8de",raute:1,spiegel:1,maulgross:1,txt:"Langgestreckter, rechtsäugiger Plattfisch, dunkel olivgrün, großes Maul, riesig."},
+ "Schwertfisch":{h:17,a:.8,r:"#46587a",b:"#d7dae0",f:"#3b4a66",d:1,af:1,schnabel:42,x0:54,schw:"mond",auge:5.5,rueckenhoch:1,hohed:2,txt:"Langes, flaches Schwert, hohe sichelförmige Rückenflosse, Mondsichel-Schwanz, keine Bauchflossen."},
+ "Gotteslachs":{typ:"scheibe",r:"#4a6c88",b:"#d98a90",f:"#d8454f",txt:"Scheibenförmig, blaugrau mit weißen Punkten, leuchtend rote Flossen und Lippen."}
 };
 const FISCHSTD={h:17,a:.8,r:"#8a8f94",b:"#dde0e0",f:"#777c80",d:1,af:1,auge:5};
 let _fid=0;
@@ -203,87 +204,104 @@ function fischSvg(name){
   const dunkel="rgba(0,0,0,.45)";
   const grad=(c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c1}"/><stop offset=".62" stop-color="${c2}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
   if(s.typ==="platt"){
-    const rx=s.rx,ry=s.ry,cx=96;
-    let p=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.r}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
-    p+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx-9}" ry="${ry-9}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`;
-    p+=`<path d="M${cx+rx-4},${cy-8} L${cx+rx+30},${cy-ry*.35} Q${cx+rx+22},${cy} ${cx+rx+30},${cy+ry*.35} L${cx+rx-4},${cy+8}Z" fill="${s.r}" stroke="rgba(0,0,0,.35)"/>`;
-    if(s.punkte)for(let i=0;i<14;i++){const a=i*2.4,r=8+(i*13)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.4-8}" cy="${cy+Math.sin(a)*r*.7}" r="2.6" fill="${s.punkte}" stroke="#fff" stroke-width=".6"/>`}
-    if(s.hoecker)for(let i=0;i<22;i++){const a=i*2.1,r=6+(i*11)%36;p+=`<circle cx="${cx+Math.cos(a)*r*1.2}" cy="${cy+Math.sin(a)*r*.8}" r="1.8" fill="rgba(255,255,255,.35)"/>`}
-    const ex=cx-rx+24;p+=`<circle cx="${ex}" cy="${cy-9}" r="4.6" fill="#f4ecc8" stroke="#222" stroke-width=".8"/><circle cx="${ex}" cy="${cy-9}" r="2.2" fill="#111"/>`;
-    p+=`<circle cx="${ex+10}" cy="${cy-3}" r="4.6" fill="#f4ecc8" stroke="#222" stroke-width=".8"/><circle cx="${ex+10}" cy="${cy-3}" r="2.2" fill="#111"/>`;
-    p+=`<path d="M${cx-rx+2},${cy+6} q6,8 14,6" fill="none" stroke="${dunkel}" stroke-width="1.2"/>`;
+    const rx=s.rx,ry=s.ry,cx=(W-(2*rx+28))/2+rx;
+    let p="";
+    if(s.raute)p+=`<path d="M${cx-rx},${cy} Q${cx-rx*.4},${cy-ry} ${cx+rx*.1},${cy-ry} Q${cx+rx*.7},${cy-ry*.9} ${cx+rx},${cy} Q${cx+rx*.7},${cy+ry*.9} ${cx+rx*.1},${cy+ry} Q${cx-rx*.4},${cy+ry} ${cx-rx},${cy}Z" fill="${s.r}" stroke="rgba(0,0,0,.35)"/>`;
+    else p+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.r}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
+    p+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx-9}" ry="${ry-9}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
+    p+=`<path d="M${cx+rx-4},${cy-8} L${cx+rx+28},${cy-ry*.32} Q${cx+rx+21},${cy} ${cx+rx+28},${cy+ry*.32} L${cx+rx-4},${cy+8}Z" fill="${s.r}" stroke="rgba(0,0,0,.35)"/>`;
+    p+=`<path d="M${cx-rx*.55},${cy} Q${cx-rx*.25},${cy-ry*.14} ${cx},${cy-ry*.06} L${cx+rx*.9},${cy}" fill="none" stroke="rgba(0,0,0,.3)"/>`;
+    if(s.punkte)for(let i=0;i<16;i++){const a=i*2.4,r=8+(i*13)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.4-8}" cy="${cy+Math.sin(a)*r*.7}" r="2.7" fill="${s.punkte}" stroke="#f2e6c8" stroke-width=".8"/>`}
+    else for(let i=0;i<16;i++){const a=i*2.7,r=8+(i*17)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.3}" cy="${cy+Math.sin(a)*r*.75}" r="${3+(i%3)}" fill="rgba(40,30,10,.18)"/>`}
+    if(s.hoecker)for(let i=0;i<24;i++){const a=i*2.1,r=6+(i*11)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.1}" cy="${cy+Math.sin(a)*r*.85}" r="1.9" fill="rgba(255,255,255,.4)" stroke="rgba(0,0,0,.2)" stroke-width=".4"/>`}
+    const ex=cx-rx+24,mg=s.maulgross?20:12;
+    p+=`<circle cx="${ex}" cy="${cy-9}" r="4.6" fill="#f4ecc8" stroke="#222" stroke-width=".8"/><circle cx="${ex}" cy="${cy-9}" r="2.2" fill="#111"/>`;
+    p+=`<circle cx="${ex+(s.leiste?9:10)}" cy="${cy-3}" r="4.6" fill="#f4ecc8" stroke="#222" stroke-width=".8"/><circle cx="${ex+(s.leiste?9:10)}" cy="${cy-3}" r="2.2" fill="#111"/>`;
+    if(s.leiste)p+=`<path d="M${ex+3},${cy-12} q6,0 9,6" stroke="rgba(255,255,255,.55)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    p+=`<path d="M${cx-rx+1},${cy+5} q${mg*.4},${mg*.7} ${mg},${mg*.6}" fill="none" stroke="${dunkel}" stroke-width="1.2"/>`;
+    if(s.spiegel)p=`<g transform="translate(${W},0) scale(-1,1)">${p}</g>`;
     return kopf+p+"</svg>";
   }
   if(s.typ==="scheibe"){
     let p=`<defs>${grad(s.r,s.b)}</defs>`;
-    p+=`<path d="M150,54 L196,26 Q184,54 196,82Z" fill="${s.f}"/><path d="M96,22 Q120,4 140,30 Z" fill="${s.f}"/><path d="M80,84 Q70,104 96,100 Z" fill="${s.f}"/>`;
+    p+=`<path d="M150,54 L196,26 Q184,54 196,82Z" fill="${s.f}"/><path d="M90,14 Q116,2 142,28 Z" fill="${s.f}"/><path d="M70,86 Q64,106 100,102 Z" fill="${s.f}"/><path d="M76,64 Q40,98 66,100 Q86,92 90,70Z" fill="${s.f}" opacity=".9"/>`;
     p+=`<ellipse cx="96" cy="54" rx="64" ry="42" fill="url(#${id})" stroke="rgba(0,0,0,.3)"/>`;
-    for(let i=0;i<26;i++){const a=i*2.39,r=8+(i*7)%46;p+=`<circle cx="${96+Math.cos(a)*r*1.2}" cy="${54+Math.sin(a)*r*.75}" r="1.9" fill="#fff" opacity=".85"/>`}
-    p+=`<circle cx="52" cy="46" r="8" fill="#fff" stroke="${s.f}" stroke-width="3"/><circle cx="52" cy="46" r="4" fill="#111"/><path d="M33,60 q5,5 10,3" stroke="#222" fill="none"/>`;
+    for(let i=0;i<30;i++){const a=i*2.39,r=8+(i*7)%46;p+=`<circle cx="${96+Math.cos(a)*r*1.2}" cy="${54+Math.sin(a)*r*.75}" r="1.9" fill="#fff" opacity=".85"/>`}
+    p+=`<circle cx="52" cy="46" r="8.5" fill="#f2d98a" stroke="${s.f}" stroke-width="2.6"/><circle cx="52" cy="46" r="4.2" fill="#111"/><path d="M33,60 q6,6 12,3" stroke="${s.f}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     return kopf+p+"</svg>";
   }
   if(s.typ==="kalmar"){
-    let p=`<path d="M214,54 Q180,28 120,32 Q92,34 80,50 L80,60 Q92,76 120,78 Q180,80 214,54Z" fill="${s.r}" stroke="rgba(0,0,0,.3)"/>`;
-    p+=`<path d="M214,54 L200,28 Q178,46 190,54 Q178,62 200,80Z" fill="${s.r}" opacity=".85" stroke="rgba(0,0,0,.25)"/>`;
-    for(let i=0;i<30;i++)p+=`<circle cx="${100+(i*29)%90}" cy="${40+(i*17)%28}" r="1.6" fill="#8a4a4a" opacity=".55"/>`;
-    p+=`<ellipse cx="78" cy="55" rx="16" ry="15" fill="${s.r}" stroke="rgba(0,0,0,.3)"/><circle cx="82" cy="48" r="7" fill="#fff" stroke="#333"/><circle cx="83" cy="48" r="3.6" fill="#111"/>`;
-    for(let i=0;i<8;i++){const y=38+i*5;p+=`<path d="M64,${y} Q40,${y+(i%2?8:-8)} ${14+(i%3)*4},${y+(i-3.5)*4}" fill="none" stroke="${s.r}" stroke-width="3" stroke-linecap="round"/>`}
-    p+=`<path d="M64,50 Q34,40 4,46" fill="none" stroke="${s.r}" stroke-width="2.4"/><path d="M64,60 Q34,72 4,66" fill="none" stroke="${s.r}" stroke-width="2.4"/>`;
+    let p=`<path d="M213,56 Q188,36 140,36 Q100,36 84,50 L84,62 Q100,76 140,76 Q188,76 213,56Z" fill="${s.r}" stroke="rgba(0,0,0,.3)"/>`;
+    p+=`<path d="M214,56 L186,22 Q148,24 128,36 Q158,40 168,56 Q158,72 128,76 Q148,88 186,90Z" fill="${s.r}" opacity=".78" stroke="rgba(0,0,0,.25)"/>`;
+    p=p.replace('M213,56 Q188,36 140,36','M213,56 Q190,38 140,38');
+    for(let i=0;i<34;i++)p+=`<circle cx="${100+(i*29)%100}" cy="${42+(i*17)%28}" r="1.6" fill="#8a4a4a" opacity=".55"/>`;
+    p+=`<ellipse cx="80" cy="56" rx="15" ry="14" fill="${s.r}" stroke="rgba(0,0,0,.3)"/><circle cx="84" cy="50" r="6.5" fill="#fff" stroke="#333"/><circle cx="85" cy="50" r="3.3" fill="#111"/>`;
+    for(let i=0;i<8;i++){const y=44+i*3.6;p+=`<path d="M66,${y} Q42,${y+(i%2?7:-7)} ${16+(i%3)*5},${y+(i-3.5)*4}" fill="none" stroke="${s.r}" stroke-width="3" stroke-linecap="round"/>`}
+    p+=`<path d="M66,52 Q34,38 4,44" fill="none" stroke="${s.r}" stroke-width="2.2"/><path d="M66,62 Q34,76 4,68" fill="none" stroke="${s.r}" stroke-width="2.2"/>`;
+    p+=`<circle cx="4" cy="44" r="2.4" fill="${s.r}"/><circle cx="4" cy="68" r="2.4" fill="${s.r}"/>`;
     return kopf+p+"</svg>";
   }
   const hai=s.typ==="hai";
-  const o=hai?{h:15,a:.85,r:s.r,b:s.b,f:s.f,d:2,af:1,auge:3.6,stachel:1,schw:"hai",ll:"rgba(0,0,0,.18)",kopf:-.1}:s;
+  const o=hai?{h:14,a:.85,r:s.r,b:s.b,f:s.f,d:2,af:1,auge:3.4,stachel:1,schw:"hai",ll:"rgba(0,0,0,.16)",kopf:-.05,streifen:"flecken",fc:"rgba(255,255,255,.8)",dornhai:1,x0:6}:s;
   const x0=o.x0||12,x1=168,L=x1-x0,Hh_=o.h,ped=o.durch?4.5:(o.kurz?9:3.4),b2=o.b2||.8,nose=t=>t<.1?Math.sqrt(Math.max(t,0)/.1):1;
-  const hp=t=>{let v=ped+(Hh_-ped)*Math.pow(Math.sin(Math.PI*Math.pow(t,o.a)),b2)*nose(t);if(o.kopf)v*=1+o.kopf*Math.max(0,1-t/.35);if(o.lang)v*=1;return v};
+  const hp=t=>{let v=ped+(Hh_-ped)*Math.pow(Math.sin(Math.PI*Math.pow(t,o.a)),b2)*nose(t);if(o.kopf)v*=1+o.kopf*Math.max(0,1-t/.35);return v};
   const X=t=>x0+L*t,top=t=>cy-hp(t)*(o.rueckenhoch?1.12:1),bot=t=>cy+hp(t)*(hai?.8:1.08);
   const N=60,T=[...Array(N+1)].map((_,i)=>i/N);
   const kontur="M"+T.map(t=>X(t).toFixed(1)+","+top(t).toFixed(1)).join(" L")+" L"+T.slice().reverse().map(t=>X(t).toFixed(1)+","+bot(t).toFixed(1)).join(" L")+"Z";
   let p=`<defs>${grad(o.r,o.b)}<clipPath id="${id}c"><path d="${kontur}"/></clipPath></defs>`;
-  // Schwanz
-  const p0=ped*(o.durch?1:1),th=o.lang?20:26,tw=o.lang?26:36;
+  const p0=ped,th=o.lang?20:26,tw=o.lang?26:36;
   let tail;
   if(o.schw==="rund"||o.lang)tail=`M${x1-2},${cy-p0} C${x1+tw*.5},${cy-th*.8} ${x1+tw},${cy-th*.5} ${x1+tw},${cy} C${x1+tw},${cy+th*.5} ${x1+tw*.5},${cy+th*.8} ${x1-2},${cy+p0}Z`;
   else if(o.schw==="hai")tail=`M${x1-2},${cy-p0} C${x1+10},${cy-14} ${x1+22},${cy-36} ${x1+44},${cy-44} C${x1+34},${cy-26} ${x1+40},${cy-6} ${x1+30},${cy+2} C${x1+36},${cy+14} ${x1+24},${cy+22} ${x1+12},${cy+26} C${x1+8},${cy+14} ${x1+4},${cy+8} ${x1-2},${cy+p0}Z`;
   else if(o.schw==="mond")tail=`M${x1-2},${cy-p0} C${x1+6},${cy-6} ${x1+14},${cy-th-6} ${x1+tw},${cy-th-8} Q${x1+tw*.45},${cy} ${x1+tw},${cy+th+8} C${x1+14},${cy+th+6} ${x1+6},${cy+6} ${x1-2},${cy+p0}Z`;
-  else tail=`M${x1-2},${cy-p0} C${x1+8},${cy-p0-3} ${x1+tw*.6},${cy-th*.8} ${x1+tw},${cy-th} Q${x1+tw*.6},${cy} ${x1+tw},${cy+th} C${x1+tw*.6},${cy+th*.8} ${x1+8},${cy+p0+3} ${x1-2},${cy+p0}Z`;
-  const flosse=`fill="${o.f}" fill-opacity=".92" stroke="rgba(0,0,0,.3)" stroke-width=".8" stroke-linejoin="round"`;
+  else{const kerb=o.schw==="gerade"?.93:.6;tail=`M${x1-2},${cy-p0} C${x1+8},${cy-p0-3} ${x1+tw*.6},${cy-th*.8} ${x1+tw},${cy-th} Q${x1+tw*kerb},${cy} ${x1+tw},${cy+th} C${x1+tw*.6},${cy+th*.8} ${x1+8},${cy+p0+3} ${x1-2},${cy+p0}Z`}
+  const rand=o.weissrand?"rgba(255,255,255,.9)":"rgba(0,0,0,.3)",rb=o.weissrand?1.1:.8;
+  const flosse=`fill="${o.f}" fill-opacity=".92" stroke="${rand}" stroke-width="${rb}" stroke-linejoin="round"`;
   p+=`<path d="${tail}" ${flosse}/>`;
-  for(let i=1;i<7;i++){const f=i/7;p+=`<path d="M${x1+2},${cy} L${x1+tw*.95},${cy+(f-.5)*2*th*.85}" stroke="rgba(0,0,0,.18)" stroke-width=".7"/>`}
-  // Rückenflossen
-  const fin=(t1,t2,ht,oben)=>{const sg=oben?-1:1,y=t=>oben?top(t):bot(t),ta=t1+(t2-t1)*.28,xa=X(ta)-(oben?2:-1),ya=y(ta)+sg*ht,x2=X(t2),y2=y(t2),x1_=X(t1),y1_=y(t1);
+  for(let i=1;i<7;i++){const f=i/7;p+=`<line x1="${x1+2}" y1="${cy}" x2="${x1+tw*.95}" y2="${cy+(f-.5)*2*th*.85}" stroke="rgba(0,0,0,.18)" stroke-width=".7"/>`}
+  const fin=(t1,t2,ht,oben,spitz)=>{const sg=oben?-1:1,y=t=>oben?top(t):bot(t),ta=t1+(t2-t1)*(spitz||.28),xa=X(ta)-(oben?2:-1),ya=y(ta)+sg*ht,x2=X(t2),y2=y(t2),x1_=X(t1),y1_=y(t1);
     let r=`<path d="M${x1_.toFixed(1)},${y1_.toFixed(1)} L${xa.toFixed(1)},${ya.toFixed(1)} Q${((xa+x2)/2).toFixed(1)},${((ya+y2)/2-sg*ht*.28).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}Z" ${flosse}/>`;
     const nr=Math.max(3,Math.round((t2-t1)*26));for(let i=1;i<nr;i++){const q=i/nr,bx=x1_+(x2-x1_)*q,by=y(t1+(t2-t1)*q),tx=xa+(x2-xa)*q*.9,ty=ya+(y2-ya)*q*.9;r+=`<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="rgba(0,0,0,.22)" stroke-width=".7"/>`}
     return r};
-  const dd=o.lang?[[.22,.96,9]]:o.d===3?[[.24,.40,14],[.43,.62,11],[.65,.84,9]]:o.d===2?(o.stachel?[[.24,.58,12],[.60,.84,9]]:[[.26,.5,15],[.58,.82,8]]):[[.24,.82,o.stachel?12:14]];
-  if(hai){p+=fin(.36,.5,13,true)+fin(.66,.78,8,true)}else dd.forEach(f=>p+=fin(f[0],f[1],f[2],true));
-  const ad=o.lang?[[.34,.96,8]]:o.af===2?[[.5,.67,10],[.7,.88,8]]:[[.55,.84,o.durch?8:10]];
-  if(hai)p+=fin(.7,.8,6,false);else ad.forEach(f=>p+=fin(f[0],f[1],f[2],false));
-  if(o.finlets&&!hai){for(let i=0;i<5;i++){const t=.86+i*.025;p+=`<path d="M${X(t)},${top(t)} l3,-5 l-1,5Z M${X(t)},${bot(t)} l3,5 l-1,-5Z" fill="${o.f}"/>`}}
-  // Bauchflosse + Brustflosse
+  let dd;
+  if(o.dpos)dd=o.dpos;else if(o.lang)dd=[[.22,.96,7]];
+  else if(o.d===3)dd=o.hohed?[[.24,.40,18],[.43,.62,11],[.65,.84,9]]:[[.24,.40,14],[.43,.62,11],[.65,.84,9]];
+  else if(o.d===2)dd=o.stachel?[[.24,.58,12],[.60,.84,9]]:o.dd2===1?[[.28,.44,12],[.50,.86,8]]:o.hohed===2?[[.3,.46,28]]:[[.26,.5,15],[.58,.82,8]];
+  else dd=[[.24,.82,o.stachel?12:14]];
+  if(o.hohed===2)dd=[[.3,.5,30]];
+  if(hai){if(o.dornhai)p+=`<path d="M${X(.36)},${top(.36)} l-1,-16 l5,16Z M${X(.66)},${top(.66)} l-1,-12 l4,12Z" fill="#d8d8c8" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>`;p+=fin(.37,.5,12,true)+fin(.66,.78,7,true)}else dd.forEach(f=>p+=fin(f[0],f[1],f[2],true,o.hohed===2?.15:o.lang?.5:.28));
+  const ad=o.apos?o.apos:o.lang?[[.34,.96,6]]:o.af===2?[[.5,.67,10],[.7,.88,8]]:[[.55,.84,o.durch?8:10]];
+  if(hai)p+=fin(.7,.8,6,false);else ad.forEach(f=>p+=fin(f[0],f[1],f[2],false,o.lang?.5:.28));
+  if(o.finlets&&!hai){const t0=o.dpos?.8:.86;for(let i=0;i<5;i++){const t=t0+i*.025;p+=`<path d="M${X(t)},${top(t)} l3,-5 l-1,5Z M${X(t)},${bot(t)} l3,5 l-1,-5Z" fill="${o.f}"/>`}}
   p+=`<path d="M${X(.3)},${bot(.3)-1} l8,12 l-14,-3Z" ${flosse}/>`;
-  // Körper
   p+=`<path d="${kontur}" fill="url(#${id})" stroke="rgba(0,0,0,.4)" stroke-width="1" stroke-linejoin="round"/>`;
   let k="";
-  // Muster
   if(o.streifen==="zickzack")for(let i=0;i<11;i++){const t=.22+i*.065,x=X(t),y=top(t);k+=`<path d="M${x},${y} l3,${hp(t)*.5} l-3,${hp(t)*.45} l3,${hp(t)*.35}" fill="none" stroke="rgba(10,40,50,.7)" stroke-width="1.6"/>`}
-  if(o.streifen==="punkte"||o.streifen==="flecken")for(let i=0;i<34;i++){const t=.18+((i*37)%80)/100,y=cy-hp(t)*(.15+((i*53)%70)/100);k+=`<circle cx="${X(t)}" cy="${y}" r="${o.streifen==="flecken"?2.6:1.8}" fill="rgba(60,40,10,.5)"/>`}
+  if(o.streifen==="punkte"||o.streifen==="flecken")for(let i=0;i<36;i++){const t=.18+((i*37)%80)/100,y=cy-hp(t)*(.15+((i*53)%70)/100);k+=`<circle cx="${X(t)}" cy="${y}" r="${o.dornhai?1.5:o.streifen==="flecken"?2.6:1.8}" fill="${o.fc||"rgba(60,40,10,.5)"}"/>`}
   if(o.streifen==="baender")for(let i=0;i<9;i++){const t=.2+i*.085;k+=`<path d="M${X(t)},${top(t)-2} Q${X(t)+4},${cy} ${X(t)-1},${bot(t)+2}" stroke="rgba(30,30,35,.55)" stroke-width="4" fill="none"/>`}
   if(o.streifen==="seitenpunkte")for(let i=0;i<7;i++){const t=.24+i*.075;k+=`<circle cx="${X(t)}" cy="${cy-hp(t)*.25}" r="1.7" fill="rgba(10,25,45,.7)"/>`}
   if(o.streifen==="hoecker")for(let i=0;i<30;i++){const t=.15+((i*41)%75)/100,y=cy-hp(t)*(-.6+((i*59)%120)/100);k+=`<circle cx="${X(t)}" cy="${y}" r="2" fill="rgba(255,255,255,.35)" stroke="rgba(0,0,0,.2)" stroke-width=".4"/>`}
-  if(o.fleck==="brust")k+=`<circle cx="${X(.27)}" cy="${cy+hp(.27)*.1}" r="2.2" fill="rgba(60,40,10,.7)"/>`;
-  if(o.fleck==="schulter")k+=`<ellipse cx="${X(.3)}" cy="${cy-hp(.3)*.35}" rx="5" ry="4" fill="rgba(10,10,15,.75)"/>`;
-  // Seitenlinie
-  const ll=o.ll||"rgba(0,0,0,.28)";let lp="M"+T.filter(t=>t>.2&&t<.97).map(t=>X(t).toFixed(1)+","+(cy-hp(t)*(.28-t*.15)).toFixed(1)).join(" L");
-  k+=`<path d="${lp}" fill="none" stroke="${ll}" stroke-width="${o.ll==="#222"?1.4:1}"/>`;
-  // Kiemendeckel, Maul, Auge
+  if(o.sattel)for(let i=0;i<4;i++){const t=.3+i*.14;k+=`<ellipse cx="${X(t)}" cy="${top(t)+4}" rx="7" ry="4" fill="rgba(110,25,15,.55)"/>`}
+  if(o.fleck==="brust")k+=`<ellipse cx="${X(.262)}" cy="${cy+hp(.262)*.02}" rx="2.4" ry="3" fill="rgba(60,40,10,.8)"/>`;
+  if(o.fleck==="schulter")k+=`<ellipse cx="${X(.29)}" cy="${cy-hp(.29)*.08}" rx="5.2" ry="4" fill="rgba(10,10,15,.8)"/>`;
+  const ll=o.ll||"rgba(0,0,0,.28)",lof=t=>.28-t*.15+(o.llbogen?.38*Math.exp(-Math.pow((t-.3)/.13,2)):0);
+  let lp="M"+T.filter(t=>t>.2&&t<.97).map(t=>X(t).toFixed(1)+","+(cy-hp(t)*lof(t)).toFixed(1)).join(" L");
+  k+=`<path d="${lp}" fill="none" stroke="${ll}" stroke-width="${o.ll==="#1e1e1e"?1.5:1.1}"/>`;
   k+=`<path d="M${X(.21)},${top(.21)+2} Q${X(.25)},${cy} ${X(.21)},${bot(.21)-2}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>`;
-  const my=cy+hp(.04)*.35*(o.maul||1);
-  k+=`<path d="M${X(.002)},${my-1} Q${X(.05)},${my+3} ${X(.11)},${my+1}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.2" stroke-linecap="round"/>`;
-  if(o.bart)k+=`<path d="M${X(.03)},${my+3} l-2,7" stroke="${o.r}" stroke-width="1.6" stroke-linecap="round"/>`;
-  const ey=cy-hp(.1)*.22-(o.kopf?o.kopf*3:0);
+  if(o.kiemen)k+=`<path d="M${X(.12)},${top(.14)+4} Q${X(.2)},${cy-3} ${X(.21)},${bot(.2)-2} L${X(.14)},${bot(.1)} Z" fill="${o.kiemen}" opacity=".55"/>`;
+  const my=cy+hp(.04)*.35*(o.maul||1),mx=o.grossmaul?.17:.11;
+  k+=`<path d="M${X(.002)},${my-1} Q${X(.05)},${my+3} ${X(mx)},${my+1}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.2" stroke-linecap="round"/>`;
+  if(o.zaehne)for(let i=0;i<4;i++)k+=`<path d="M${X(.03+i*.018)},${my} l.6,3.4 l1.2,-3.2" fill="#f4f4ea" stroke="rgba(0,0,0,.3)" stroke-width=".3"/>`;
+  if(o.dornen)for(let i=0;i<3;i++)k+=`<path d="M${X(.17)+i*1.5},${top(.17)+6+i*5} l-6,${2+i}" stroke="rgba(40,25,10,.8)" stroke-width="1.5" stroke-linecap="round"/>`;
+  const ey=cy-hp(.1)*.22-(o.kopf>0?o.kopf*3:0);
   k+=`<circle cx="${X(.115)}" cy="${ey}" r="${o.auge}" fill="#f0e8c4" stroke="rgba(0,0,0,.6)" stroke-width=".9"/><circle cx="${X(.115)}" cy="${ey}" r="${o.auge*.55}" fill="#0d0d0d"/><circle cx="${X(.115)-o.auge*.2}" cy="${ey-o.auge*.25}" r="${o.auge*.16}" fill="#fff"/>`;
+  if(o.dornhai)k+=`<path d="M${X(.17)},${cy+hp(.17)*.28} q4,2 8,0 q4,-2 8,0 M${X(.02)},${cy-hp(.1)*.05} l8,1" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
   p+=`<g clip-path="url(#${id}c)">${k}</g>`;
-  p+=`<path d="M${X(.25)},${cy+hp(.25)*.25} q10,10 ${hai?14:9},${hai?8:14}" ${flosse}/>`;
+  if(o.bart)p+=`<path d="M${X(.03)},${my+3} l-2,${7*o.bart}" stroke="${o.r}" stroke-width="${1.2+o.bart*.5}" stroke-linecap="round"/>`;
+  if(o.unterbiss)p+=`<path d="M${X(.012)},${my+.5} l-4,2 l4,2.2Z" fill="${o.b}" stroke="rgba(0,0,0,.5)" stroke-width=".7"/>`;
+  if(o.scheibe)p+=`<ellipse cx="${X(.3)}" cy="${bot(.3)-1}" rx="9" ry="4" fill="#7c8a78" stroke="rgba(0,0,0,.45)"/><ellipse cx="${X(.3)}" cy="${bot(.3)-1}" rx="4" ry="1.8" fill="rgba(0,0,0,.25)"/>`;
+  const pf=o.pf||1;
+  p+=`<path d="M${X(.25)},${cy+hp(.25)*.25} q${10*pf},${8*pf} ${(hai?14:9)*pf},${(hai?8:14)*pf} q-${6*pf},${-1} -${(hai?14:9)*pf-1},${-(hai?8:14)*pf+4}Z" ${flosse}/>`;
   if(o.schnabel){const xs=X(0),yn=cy+1;p+=`<path d="M${xs+1},${yn-2.5} L${xs-o.schnabel},${yn+(o.rueckenhoch?-3:0)} L${xs+1},${yn+3.5}Z" fill="${o.r}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>`}
   return kopf+p+"</svg>";
 }
@@ -321,7 +339,7 @@ function steckbriefe(){
     const wenig=L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
     const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
     return`<article class="sb"><div class="sbbild">${fischSvg(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
-      <div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
+      <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
       <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>Silber je kg${ungenau?" (grob)":""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>EP je kg</span></div></div>
       <h4>Beste Koordinaten</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
       <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
