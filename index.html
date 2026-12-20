@@ -198,18 +198,24 @@ const FISCHE={ // h = halbe Körperhöhe in px (Länge ca. 156 px); txt = Kennze
 };
 const FISCHSTD={h:17,a:.8,r:"#8a8f94",b:"#dde0e0",f:"#777c80",d:1,af:1,auge:5};
 let _fid=0;
+const FOTODEFS=id=>`<filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 -.35"/></filter>
+<filter id="${id}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+<pattern id="${id}p" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0,4 q2,-4 4,0 q2,-4 4,0 M-2,8 q2,-4 4,0 q2,-4 4,0 q2,-4 4,0" fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".7"/></pattern>
+<radialGradient id="${id}e" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff6cf"/><stop offset=".6" stop-color="#d9bd6a"/><stop offset="1" stop-color="#7a5f22"/></radialGradient>
+<radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
 function fischSvg(name){
   const s=FISCHE[name]||FISCHSTD,id="g"+(++_fid),cy=54,W=220,Hh=110;
   const kopf=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Zeichnung ${esc(name)}">`;
   const dunkel="rgba(0,0,0,.45)";
-  const grad=(c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c1}"/><stop offset=".62" stop-color="${c2}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+  const grad=(c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".36" stop-color="${c1}"/><stop offset=".64" stop-color="${c2}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
   if(s.typ==="platt"){
     const rx=s.rx,ry=s.ry,cx=(W-(2*rx+28))/2+rx;
-    let p="";
+    const kid=id;let p=`<defs>${FOTODEFS(id)}<clipPath id="${id}c"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><radialGradient id="${id}r" cx=".5" cy=".45" r=".6"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy+ry+10}" rx="${rx*.8}" ry="5" fill="rgba(0,35,70,.3)" filter="url(#${id}b)"/>`;
     if(s.raute)p+=`<path d="M${cx-rx},${cy} Q${cx-rx*.4},${cy-ry} ${cx+rx*.1},${cy-ry} Q${cx+rx*.7},${cy-ry*.9} ${cx+rx},${cy} Q${cx+rx*.7},${cy+ry*.9} ${cx+rx*.1},${cy+ry} Q${cx-rx*.4},${cy+ry} ${cx-rx},${cy}Z" fill="${s.r}" stroke="rgba(0,0,0,.35)"/>`;
     else p+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.r}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
     p+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx-9}" ry="${ry-9}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
     p+=`<path d="M${cx+rx-4},${cy-8} L${cx+rx+28},${cy-ry*.32} Q${cx+rx+21},${cy} ${cx+rx+28},${cy+ry*.32} L${cx+rx-4},${cy+8}Z" fill="${s.r}" stroke="rgba(0,0,0,.35)"/>`;
+    p+=`<g clip-path="url(#${id}c)"><rect width="${W}" height="${Hh}" filter="url(#${id}n)" opacity=".22"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id}r)"/><ellipse cx="${cx-rx*.1}" cy="${cy-ry*.45}" rx="${rx*.5}" ry="${ry*.16}" fill="url(#${id}h)"/></g>`;
     p+=`<path d="M${cx-rx*.55},${cy} Q${cx-rx*.25},${cy-ry*.14} ${cx},${cy-ry*.06} L${cx+rx*.9},${cy}" fill="none" stroke="rgba(0,0,0,.3)"/>`;
     if(s.punkte)for(let i=0;i<16;i++){const a=i*2.4,r=8+(i*13)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.4-8}" cy="${cy+Math.sin(a)*r*.7}" r="2.7" fill="${s.punkte}" stroke="#f2e6c8" stroke-width=".8"/>`}
     else for(let i=0;i<16;i++){const a=i*2.7,r=8+(i*17)%38;p+=`<circle cx="${cx+Math.cos(a)*r*1.3}" cy="${cy+Math.sin(a)*r*.75}" r="${3+(i%3)}" fill="rgba(40,30,10,.18)"/>`}
@@ -248,7 +254,7 @@ function fischSvg(name){
   const X=t=>x0+L*t,top=t=>cy-hp(t)*(o.rueckenhoch?1.12:1),bot=t=>cy+hp(t)*(hai?.8:1.08);
   const N=60,T=[...Array(N+1)].map((_,i)=>i/N);
   const kontur="M"+T.map(t=>X(t).toFixed(1)+","+top(t).toFixed(1)).join(" L")+" L"+T.slice().reverse().map(t=>X(t).toFixed(1)+","+bot(t).toFixed(1)).join(" L")+"Z";
-  let p=`<defs>${grad(o.r,o.b)}<clipPath id="${id}c"><path d="${kontur}"/></clipPath></defs>`;
+  let p=`<defs>${grad(o.r,o.b)}${FOTODEFS(id)}<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" y1="${cy-Hh_*1.1}" x2="0" y2="${cy+Hh_*1.1}"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".32" stop-color="#000" stop-opacity=".08"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><clipPath id="${id}c"><path d="${kontur}"/></clipPath></defs><ellipse cx="${X(.5)}" cy="${Math.min(cy+Hh_*1.1+12,104)}" rx="${L*.42}" ry="5" fill="rgba(0,35,70,.32)" filter="url(#${id}b)"/>`;
   const p0=ped,th=o.lang?20:26,tw=o.lang?26:36;
   let tail;
   if(o.schw==="rund"||o.lang)tail=`M${x1-2},${cy-p0} C${x1+tw*.5},${cy-th*.8} ${x1+tw},${cy-th*.5} ${x1+tw},${cy} C${x1+tw},${cy+th*.5} ${x1+tw*.5},${cy+th*.8} ${x1-2},${cy+p0}Z`;
@@ -256,7 +262,7 @@ function fischSvg(name){
   else if(o.schw==="mond")tail=`M${x1-2},${cy-p0} C${x1+6},${cy-6} ${x1+14},${cy-th-6} ${x1+tw},${cy-th-8} Q${x1+tw*.45},${cy} ${x1+tw},${cy+th+8} C${x1+14},${cy+th+6} ${x1+6},${cy+6} ${x1-2},${cy+p0}Z`;
   else{const kerb=o.schw==="gerade"?.93:.6;tail=`M${x1-2},${cy-p0} C${x1+8},${cy-p0-3} ${x1+tw*.6},${cy-th*.8} ${x1+tw},${cy-th} Q${x1+tw*kerb},${cy} ${x1+tw},${cy+th} C${x1+tw*.6},${cy+th*.8} ${x1+8},${cy+p0+3} ${x1-2},${cy+p0}Z`}
   const rand=o.weissrand?"rgba(255,255,255,.9)":"rgba(0,0,0,.3)",rb=o.weissrand?1.1:.8;
-  const flosse=`fill="${o.f}" fill-opacity=".92" stroke="${rand}" stroke-width="${rb}" stroke-linejoin="round"`;
+  const flosse=`fill="${o.f}" fill-opacity=".82" stroke="${rand}" stroke-width="${rb}" stroke-linejoin="round"`;
   p+=`<path d="${tail}" ${flosse}/>`;
   for(let i=1;i<7;i++){const f=i/7;p+=`<line x1="${x1+2}" y1="${cy}" x2="${x1+tw*.95}" y2="${cy+(f-.5)*2*th*.85}" stroke="rgba(0,0,0,.18)" stroke-width=".7"/>`}
   const fin=(t1,t2,ht,oben,spitz)=>{const sg=oben?-1:1,y=t=>oben?top(t):bot(t),ta=t1+(t2-t1)*(spitz||.28),xa=X(ta)-(oben?2:-1),ya=y(ta)+sg*ht,x2=X(t2),y2=y(t2),x1_=X(t1),y1_=y(t1);
@@ -275,7 +281,7 @@ function fischSvg(name){
   if(o.finlets&&!hai){const t0=o.dpos?.8:.86;for(let i=0;i<5;i++){const t=t0+i*.025;p+=`<path d="M${X(t)},${top(t)} l3,-5 l-1,5Z M${X(t)},${bot(t)} l3,5 l-1,-5Z" fill="${o.f}"/>`}}
   p+=`<path d="M${X(.3)},${bot(.3)-1} l8,12 l-14,-3Z" ${flosse}/>`;
   p+=`<path d="${kontur}" fill="url(#${id})" stroke="rgba(0,0,0,.4)" stroke-width="1" stroke-linejoin="round"/>`;
-  let k="";
+  let k=`<rect x="0" y="0" width="${W}" height="${Hh}" fill="url(#${id}s)"/><rect x="0" y="0" width="${W}" height="${Hh}" fill="url(#${id}p)" opacity="${o.schuppenlos?0:.16}"/><rect x="0" y="0" width="${W}" height="${Hh}" filter="url(#${id}n)" opacity=".22"/>`;
   if(o.streifen==="zickzack")for(let i=0;i<11;i++){const t=.22+i*.065,x=X(t),y=top(t);k+=`<path d="M${x},${y} l3,${hp(t)*.5} l-3,${hp(t)*.45} l3,${hp(t)*.35}" fill="none" stroke="rgba(10,40,50,.7)" stroke-width="1.6"/>`}
   if(o.streifen==="punkte"||o.streifen==="flecken")for(let i=0;i<36;i++){const t=.18+((i*37)%80)/100,y=cy-hp(t)*(.15+((i*53)%70)/100);k+=`<circle cx="${X(t)}" cy="${y}" r="${o.dornhai?1.5:o.streifen==="flecken"?2.6:1.8}" fill="${o.fc||"rgba(60,40,10,.5)"}"/>`}
   if(o.streifen==="baender")for(let i=0;i<9;i++){const t=.2+i*.085;k+=`<path d="M${X(t)},${top(t)-2} Q${X(t)+4},${cy} ${X(t)-1},${bot(t)+2}" stroke="rgba(30,30,35,.55)" stroke-width="4" fill="none"/>`}
@@ -294,8 +300,9 @@ function fischSvg(name){
   if(o.zaehne)for(let i=0;i<4;i++)k+=`<path d="M${X(.03+i*.018)},${my} l.6,3.4 l1.2,-3.2" fill="#f4f4ea" stroke="rgba(0,0,0,.3)" stroke-width=".3"/>`;
   if(o.dornen)for(let i=0;i<3;i++)k+=`<path d="M${X(.17)+i*1.5},${top(.17)+6+i*5} l-6,${2+i}" stroke="rgba(40,25,10,.8)" stroke-width="1.5" stroke-linecap="round"/>`;
   const ey=cy-hp(.1)*.22-(o.kopf>0?o.kopf*3:0);
-  k+=`<circle cx="${X(.115)}" cy="${ey}" r="${o.auge}" fill="#f0e8c4" stroke="rgba(0,0,0,.6)" stroke-width=".9"/><circle cx="${X(.115)}" cy="${ey}" r="${o.auge*.55}" fill="#0d0d0d"/><circle cx="${X(.115)-o.auge*.2}" cy="${ey-o.auge*.25}" r="${o.auge*.16}" fill="#fff"/>`;
+  k+=`<circle cx="${X(.115)}" cy="${ey}" r="${o.auge}" fill="url(#${id}e)" stroke="rgba(0,0,0,.65)" stroke-width="1"/><circle cx="${X(.115)}" cy="${ey}" r="${o.auge*.58}" fill="#070707"/><circle cx="${X(.115)-o.auge*.22}" cy="${ey-o.auge*.28}" r="${o.auge*.2}" fill="#fff" opacity=".95"/><circle cx="${X(.115)+o.auge*.18}" cy="${ey+o.auge*.22}" r="${o.auge*.08}" fill="#fff" opacity=".6"/>`;
   if(o.dornhai)k+=`<path d="M${X(.17)},${cy+hp(.17)*.28} q4,2 8,0 q4,-2 8,0 M${X(.02)},${cy-hp(.1)*.05} l8,1" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
+  k+=`<ellipse cx="${X(.46)}" cy="${cy-Hh_*.5}" rx="${L*.26}" ry="${Hh_*.13}" fill="url(#${id}h)" transform="rotate(-3 ${X(.46)} ${cy-Hh_*.5})"/><ellipse cx="${X(.2)}" cy="${cy-Hh_*.55}" rx="${L*.07}" ry="${Hh_*.1}" fill="url(#${id}h)" opacity=".7"/>`;
   p+=`<g clip-path="url(#${id}c)">${k}</g>`;
   if(o.bart)p+=`<path d="M${X(.03)},${my+3} l-2,${7*o.bart}" stroke="${o.r}" stroke-width="${1.2+o.bart*.5}" stroke-linecap="round"/>`;
   if(o.unterbiss)p+=`<path d="M${X(.012)},${my+.5} l-4,2 l4,2.2Z" fill="${o.b}" stroke="rgba(0,0,0,.5)" stroke-width=".7"/>`;
