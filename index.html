@@ -75,7 +75,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
  <section class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
  <section class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
  <section class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
- <section class="card"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
+ <section class="card breit"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
  <section class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
  <section class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
  <section class="card"><h2>Fischarten</h2><div class="scroll" id="tFisch"></div></section>
@@ -108,6 +108,10 @@ const perlenCode=t=>{const m=String(t).match(/\bC-([A-Z]{3})\b/);return m?m[1]:"
 function perlenFuer(x){
   const m=MONTAGEN[(x.geraet||"")+"|"+x.montage],d=m&&m.daten,pos=d&&d.positionen&&d.positionen[String(x.position)];
   return(pos&&pos.perlen)||[];
+}
+function hakenFuer(x){
+  const m=MONTAGEN[(x.geraet||"")+"|"+x.montage],d=m&&m.daten,pos=d&&d.positionen&&d.positionen[String(x.position)];
+  return(pos&&pos.haken)||"";
 }
 function perlenHtml(l){
   return l.length?l.map(t=>{const c=perlenCode(t),f=PERLENFARBE[c];
@@ -375,7 +379,7 @@ async function laden(){
     }
   }catch(e){$("status").innerHTML='<span class="warn">Daten konnten nicht geladen werden: '+esc(e.message)+'</span>';ALLE=[]}
   ALLE.forEach(x=>{if(x.koeder)x.koeder=koederName(x.koeder)});
-  ALLE.forEach(x=>{x.perlen=perlenFuer(x);x.perlenText=x.perlen.map(perlenCode).join(" ")});
+  ALLE.forEach(x=>{x.haken=hakenFuer(x);x.perlen=perlenFuer(x);x.perlenText=x.perlen.map(perlenCode).join(" ")});
   const zeiten=ALLE.map(x=>x.zeit).filter(Boolean).sort();
   $("stand").textContent=zeiten.length?"letzter Fang: "+new Date(zeiten[zeiten.length-1]).toLocaleString("de-DE"):"";
   const arten=[...new Set(ALLE.map(x=>x.fisch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
@@ -452,7 +456,7 @@ function zeichnen(){
   balken($("cWetter"),gw.map(g=>({label:g.label,v:g.m.v||0,txt:g.m.txt,tipp:`${esc(g.label)}<br>Fänge: <b>${g.l.length}</b><br>${esc(M.name)}: <b>${g.m.txt}</b>`})),{hoehe:190});
   // Köder
   const gk=[...gruppiere(L.filter(x=>x.position&&x.koeder),x=>x.position+"|"+x.koeder+"|"+(x.perlenText||""))].map(([k,l])=>[k.split("|"),l]).sort((a,b)=>a[0][0]-b[0][0]||b[1].length-a[1].length);
-  tabelle($("tKoeder"),["Position","Köder","Perlen","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>["Position "+esc(k[0]),`<span class="l">${esc(k[1])}</span>`,perlenHtml(l[0].perlen||[]),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  tabelle($("tKoeder"),["Position","Köder","Haken","Perlen","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>["Position "+esc(k[0]),`<span class="l">${esc(k[1])}</span>`,`<span class="l">${esc(l[0].haken||"–")}</span>`,perlenHtml(l[0].perlen||[]),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
   // Montagen
   const gm=[...gruppiere(L,x=>x.montage)].sort((a,b)=>a[0].localeCompare(b[0]));
   tabelle($("tMontage"),["Periode","Seit","Fänge","Ø Gewicht","Silber ≈"],gm.map(([k,l])=>{const d=MONTAGEN[(l[0].geraet||"")+"|"+k];return[esc(k),esc((d&&d.daten&&d.daten.von)||"–"),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]}));
@@ -521,12 +525,12 @@ function heat(el,L,tiefen){
     return`<td style="background:color-mix(in srgb,var(--seq) ${Math.round(a*85)}%,transparent);color:${a>.55?"#fff":"var(--tx)"}">${n||""}</td>`}).join("")}</tr>`).join("")+"</table>";
 }
 function liste(L){
-  const sp=[["zeit","Zeit"],["fisch","Fisch"],["gewicht_g","Gewicht"],["position","Pos."],["tiefe_m","Tiefe"],["stunde","Std."],["wetter","Wetter"],["koeder","Köder"],["perlenText","Perlen"],["silber","Silber ≈"],["ep","EP"]];
+  const sp=[["zeit","Zeit"],["fisch","Fisch"],["gewicht_g","Gewicht"],["position","Pos."],["tiefe_m","Tiefe"],["stunde","Std."],["wetter","Wetter"],["koeder","Köder"],["haken","Haken"],["perlenText","Perlen"],["silber","Silber ≈"],["ep","EP"]];
   const z=[...L].sort((a,b)=>{const x=a[SORT.k],y=b[SORT.k];if(x==null)return 1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*SORT.r}).slice(0,300);
   const el=$("tListe");
-  el.innerHTML=`<table><tr>${sp.map(([k,n])=>`<th class="${["fisch","wetter","koeder"].includes(k)?"l":""}" data-k="${k}">${n}${SORT.k===k?(SORT.r>0?" ▲":" ▼"):""}</th>`).join("")}</tr>`+z.map(x=>`<tr>
+  el.innerHTML=`<table><tr>${sp.map(([k,n])=>`<th class="${["fisch","wetter","koeder","haken"].includes(k)?"l":""}" data-k="${k}">${n}${SORT.k===k?(SORT.r>0?" ▲":" ▼"):""}</th>`).join("")}</tr>`+z.map(x=>`<tr>
    <td>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):"–"}</td><td class="l">${esc(x.fisch)}</td><td>${kg(x.gewicht_g)}</td>
-   <td>${x.position?x.position+(x.position_quelle==="auto"?"*":""):"–"}</td><td>${x.tiefe_m??"–"}</td><td>${x.stunde??"–"}</td><td class="l">${esc(x.wetter)}</td><td class="l">${esc(x.koeder)}</td><td class="l">${perlenHtml(x.perlen||[])}</td>
+   <td>${x.position?x.position+(x.position_quelle==="auto"?"*":""):"–"}</td><td>${x.tiefe_m??"–"}</td><td>${x.stunde??"–"}</td><td class="l">${esc(x.wetter)}</td><td class="l">${esc(x.koeder)}</td><td class="l">${esc(x.haken)}</td><td class="l">${perlenHtml(x.perlen||[])}</td>
    <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">* Position von der Automatik · ? Silber ungenau geschätzt</div>`;
   el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
 }
