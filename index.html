@@ -109,9 +109,9 @@ th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decora
   <div class="leg" id="legKarte"></div>
   <div id="cKarte"></div></section>
  <section data-ansicht="pos" class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
- <section data-ansicht="tiefe" class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
- <section data-ansicht="zeit" class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
- <section data-ansicht="wetter" class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
+ <section data-ansicht="tiefe" style="display:none" class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
+ <section data-ansicht="zeit" style="display:none" class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
+ <section data-ansicht="wetter" style="display:none" class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
  <section data-ansicht="koeder" class="card breit"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
  <section data-ansicht="montage" class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
  <section data-ansicht="heat" class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
@@ -450,7 +450,7 @@ function steckbriefe(){
 }
 
 /* ---------- Darstellungsmenü (rechts) ---------- */
-const ANSICHTEN=[["karte","Karte"],["pos","Pro Position"],["tiefe","Pro Tiefe"],["zeit","Tageszeit"],["wetter","Wetter"],["koeder","Köder je Position"],["montage","Montage-Perioden"],["heat","Position × Tiefe"],["arten","Fischarten"],["liste","Fangliste"],["alle","Alles untereinander"]];
+const ANSICHTEN=[["karte","Karte"],["pos","Pro Position"],["koeder","Köder je Position"],["montage","Montage-Perioden"],["heat","Position × Tiefe"],["arten","Fischarten"],["liste","Fangliste"],["alle","Alles untereinander"]];
 let ANSICHT="karte";
 try{const h=decodeURIComponent(location.hash.slice(1));if(ANSICHTEN.some(a=>a[0]===h))ANSICHT=h}catch(_){}
 function ansichtSetzen(k){
