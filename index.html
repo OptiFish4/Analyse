@@ -377,14 +377,6 @@ const median=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a
 function windInfo(w){const m=/^\s*([A-Z]{1,3})\s+([\d.,]+)\s*m\/s/.exec(w||"");if(!m)return null;const v=parseFloat(m[2].replace(",","."));
   return{richtung:m[1],stufe:v<3?"schwach (unter 3 m/s)":v<=5?"mäßig (3–5 m/s)":"stark (über 5 m/s)"}}
 /* beste Ausprägungen: Anteil der Art an allen Fängen mit dieser Ausprägung, mit Glättung gegen Zufallstreffer bei wenigen Fängen */
-function beste(art,alle,key,k=3,glaett=8){
-  const sp=new Map(),tot=new Map();
-  for(const x of alle){const v=key(x);if(v==null||v===""||v==="unbekannt")continue;tot.set(v,(tot.get(v)||0)+1);if(x.fisch===art)sp.set(v,(sp.get(v)||0)+1)}
-  const n=[...sp.values()].reduce((a,b)=>a+b,0);if(!n)return[];
-  const gesamt=[...tot.values()].reduce((a,b)=>a+b,0),p0=n/gesamt;
-  return[...sp].map(([v,c])=>({v,c,t:tot.get(v),s:(c+glaett*p0)/(tot.get(v)+glaett)}))
-    .filter(r=>r.c>=(n>=40?3:n>=8?2:1)).sort((a,b)=>b.s-a.s||b.c-a.c).slice(0,k);
-}
 /* Häufigste Werte nur nach absoluter Zahl der gefangenen Fische dieser Art (ohne Vergleich mit anderen Arten). */
 function haeufigste(art,alle,key,k=5){
   const m=new Map();let n=0;
@@ -405,14 +397,14 @@ function steckbriefe(){
   const art=$("fFisch").value;
   if(!art){el.innerHTML='<div class="leer">Fisch auswählen</div>';$("sbStatus").textContent="";return}
   const L=ALLE.filter(x=>x.fisch===art);
-  const pct=r=>`${r.c} von ${r.t} (${fmt(r.c/r.t*100,0)} %)`;
+  const pct=r=>`${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)`;
   const kgp=L.filter(x=>x.gewicht_g>0&&x.silber!=null).map(x=>x.silber/(x.gewicht_g/1000));
   const ekp=L.filter(x=>x.gewicht_g>0&&x.ep>0).map(x=>x.ep/(x.gewicht_g/1000));
   const gw=L.map(x=>x.gewicht_g).filter(v=>v>0);
   const ungenau=L.filter(x=>x.silber_ungenau).length>L.length/2;
-  const co=beste(art,ALLE,zelle),ti=beste(art,ALLE,x=>x.tiefe_m!=null?Math.round(x.tiefe_m/5)*5:null),
-        st=beste(art,ALLE,x=>x.stunde!=null?+x.stunde:null),we=beste(art,ALLE,x=>x.wetter,1),
-        wi=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
+  const co=haeufigste(art,ALLE,zelle,3),ti=haeufigste(art,ALLE,x=>x.tiefe_m!=null?Math.round(x.tiefe_m/5)*5:null,3),
+        st=haeufigste(art,ALLE,x=>x.stunde!=null?+x.stunde:null,3),we=haeufigste(art,ALLE,x=>x.wetter,1),
+        wi=haeufigste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=haeufigste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
   const kd=haeufigste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5);
   const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
   const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
@@ -424,7 +416,7 @@ function steckbriefe(){
     <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
     <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
     <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
-    <h4>Beste Köder (meiste Fänge)</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>'}
+    <h4>Beste Köder</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>'}
   </div></article>`;
   bildStatus();
 }
