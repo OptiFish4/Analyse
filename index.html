@@ -80,6 +80,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
  <section class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
  <section class="card"><h2>Fischarten</h2><div class="scroll" id="tFisch"></div></section>
  <section class="card breit"><h2>Steckbriefe</h2><div class="note">Zu jeder Fischart: Wert je kg, die besten Orte, Tiefen, Zeiten, Wetter und Köder aus deinen Fängen (alle Fänge, unabhängig vom Filter oben). „Beste“ heißt: Anteil dieser Art an allen Fängen mit dieser Koordinate, Tiefe, Stunde oder diesem Köder – nicht nur die höchste Anzahl. Hinter jedem Eintrag steht: Fänge der Art von allen Fängen dort. Silber ist geschätzt, solange der Marktpreis nicht angelernt ist. Die Fischbilder sind eigene Zeichnungen oder mit KI erzeugte Illustrationen und keine Grafiken aus dem Spiel.</div>
+  <div class="note" id="sbStatus"></div>
   <label class="sub">Suche <input id="sbSuche" placeholder="Fischart"></label><div class="sbgrid" id="steckbriefe"></div></section>
  <section class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
 </div>
@@ -90,7 +91,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 "use strict";
 const CFG=window.RF4_CONFIG||{};
 const POS=[1,2,3,4], POSFARBE={1:"var(--s1)",2:"var(--s2)",3:"var(--s3)",4:"var(--s4)",0:"var(--tx2)"};
-const POSNAME0={1:"1 Pilker",2:"2 Gummimakk",3:"3 Gummimakk",4:"4 Gummimakk"};
+const POSNAME0={1:"Position 1",2:"Position 2",3:"Position 3",4:"Position 4"};
 const POSNAME={...POSNAME0};
 /* Köder-Namen: Die Farbnummer am Ende (z. B. "- 08") ist wichtig und wird einheitlich geschrieben,
    weil die Texterkennung mal "-03", mal "- 03" liefert. */
@@ -122,17 +123,7 @@ function perlenHtml(l){
 const POSKURZ={...POSNAME0};
 function posLabels(L){
   const lang={},kurz={};
-  for(const p of POS){
-    const ks=[...new Set(L.filter(x=>x.position===p&&x.koeder).map(x=>x.koeder))];
-    if(ks.length===1){
-      lang[p]=p+" "+ks[0];const f=ks[0].match(/-\s*(\d+)\s*$/);
-      kurz[p]=f?`${p} · Nr. ${f[1]}`:(lang[p].length<=16?lang[p]:`${p} · ${ks[0].slice(0,11).trim()}…`);
-    }else if(ks.length>1){
-      const b=[...new Set(ks.map(ohneFarbe))];
-      lang[p]=b.length===1?`${p} ${b[0]} (${ks.length} Farben)`:`${p} ${ks.length} Köder`;
-      kurz[p]=`${p} · ${ks.length} Farben`;
-    }else{lang[p]=kurz[p]=POSNAME0[p]}
-  }
+  for(const p of POS){lang[p]=POSNAME0[p];kurz[p]="Pos. "+p}
   return{lang,kurz};
 }
 let ALLE=[], MONTAGEN={}, SORT={k:"zeit",r:-1};
@@ -317,14 +308,19 @@ function fischSvg(name){
   return kopf+p+"</svg>";
 }
 /* Fischbilder: Datei fische/<Name>.png (oder .jpg/.jpeg/.webp); fehlt sie, erscheint die Zeichnung. */
-const BILDENDUNGEN=["png","jpg","jpeg","webp"];
+const BILDENDUNGEN=["png","jpg","jpeg","webp","JPG","PNG","JPEG"],BILDFEHLT=new Set();
 function fischBild(art){
   return`<img class="fotofisch" src="fische/${encodeURIComponent(art)}.png" alt="${esc(art)}" data-art="${esc(art)}" data-i="0" loading="lazy" onerror="fischFehlt(this)">`;
 }
 function fischFehlt(img){
   const i=+img.dataset.i+1,art=img.dataset.art;
   if(i<BILDENDUNGEN.length){img.dataset.i=i;img.src=`fische/${encodeURIComponent(art)}.${BILDENDUNGEN[i]}`;return}
+  BILDFEHLT.add(art);bildStatus();
   const t=document.createElement("div");t.innerHTML=fischSvg(art);img.replaceWith(t.firstElementChild);
+}
+function bildStatus(){
+  const e=$("sbStatus");if(!e)return;const n=document.querySelectorAll("#steckbriefe article").length,f=BILDFEHLT.size;
+  e.innerHTML=f?`${n-f} von ${n} Fischbildern gefunden. Fehlend (erwarteter Dateiname im Ordner <b>fische</b>): ${[...BILDFEHLT].sort().map(a=>esc(a)+".jpg").join(", ")}`:`Alle ${n} Fischbilder gefunden.`;
 }
 const WETTER={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
 const median=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
@@ -349,6 +345,7 @@ function perlenZu(L,koeder){
 }
 function steckbriefe(){
   const el=$("steckbriefe");if(!el)return;
+  BILDFEHLT.clear();
   const filter=($("sbSuche").value||"").toLowerCase();
   const arten=gruppiere(ALLE.filter(x=>x.fisch),x=>x.fisch);
   const liste=[...arten].filter(([a])=>a.toLowerCase().includes(filter)).sort((a,b)=>b[1].length-a[1].length);
@@ -375,6 +372,7 @@ function steckbriefe(){
       <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
       <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v)+perlenZu(L,r.v))}
     </div></article>`}).join("");
+  setTimeout(bildStatus,1500);
 }
 
 async function laden(){
