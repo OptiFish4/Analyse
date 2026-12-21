@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-app
 header{padding:16px 20px 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline}
 h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 4px}
 .sub{color:var(--tx2);font-size:12px}
-main{padding:8px 20px 40px;max-width:1200px;margin:auto}
+main{padding:8px 20px 40px;max-width:1560px;margin:auto}
 .filter{display:flex;flex-wrap:wrap;gap:10px 16px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 14px;align-items:end}
 .filter label{display:flex;flex-direction:column;font-size:11px;color:var(--tx2);gap:2px}
 select,input,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
@@ -51,6 +51,19 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .sbzahlen b{display:block;font-size:20px;font-weight:600}.sbzahlen span{font-size:11px;color:var(--tx2)}
 .sb ol{margin:0;padding-left:18px}.sb li{margin:1px 0}.mut{color:var(--tx2);font-size:12px}.sbwet{font-size:13px}
 #sbSuche{width:220px}
+.rahmen{display:grid;grid-template-columns:330px minmax(0,1fr) 190px;gap:14px;align-items:start}
+.links,.menue{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.links .sb{margin:0}
+.links .leer{border:1px dashed var(--line);border-radius:10px;padding:40px 14px;text-align:center;color:var(--tx2);font-size:15px}
+.menue{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px}
+.menue h2{margin:2px 6px 6px;font-size:12px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.menue button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:7px 10px;margin:1px 0;background:transparent}
+.menue button:hover{background:var(--bg)}
+.menue button.an{background:var(--seq);color:#fff}
+.mitte .grid.einzeln{grid-template-columns:minmax(0,1fr)}
+.card.weg{display:none}
+a.artlink{color:var(--seq);cursor:pointer;text-decoration:none}a.artlink:hover{text-decoration:underline}
+@media (max-width:1100px){.rahmen{grid-template-columns:minmax(0,1fr)}.links,.menue{position:static;max-height:none}.menue{order:1;display:flex;flex-wrap:wrap;gap:4px}.menue h2{width:100%}.menue button{width:auto}.links{order:2}.mitte{order:3}}
 th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decoration:underline}th.sk.auf::after{content:" ▲";font-size:.7em}th.sk.ab::after{content:" ▼";font-size:.7em}
 </style>
 </head>
@@ -67,22 +80,25 @@ th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decora
  <button id="fReset">Zurücksetzen</button>
 </div>
 <div class="kpis" id="kpis"></div>
+<div class="rahmen">
+ <aside class="links" id="links"><div id="steckbrief"></div><div class="note" id="sbStatus"></div></aside>
+ <div class="mitte">
 <div class="grid">
- <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
+ <section data-ansicht="karte" class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
   <div class="leg" id="legKarte"></div>
   <div id="cKarte"></div></section>
- <section class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
- <section class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
- <section class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
- <section class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
- <section class="card breit"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
- <section class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
- <section class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
- <section class="card"><h2>Fischarten</h2><div class="scroll" id="tFisch"></div></section>
- <section class="card breit"><h2>Steckbriefe</h2><div class="note">Zu jeder Fischart: Wert je kg, die besten Orte, Tiefen, Zeiten, Wetter und Köder aus deinen Fängen (alle Fänge, unabhängig vom Filter oben). „Beste“ heißt: Anteil dieser Art an allen Fängen mit dieser Koordinate, Tiefe, Stunde oder diesem Köder – nicht nur die höchste Anzahl. Hinter jedem Eintrag steht: Fänge der Art von allen Fängen dort. Silber ist geschätzt, solange der Marktpreis nicht angelernt ist. Die Fischbilder sind eigene Zeichnungen oder mit KI erzeugte Illustrationen und keine Grafiken aus dem Spiel.</div>
-  <div class="note" id="sbStatus"></div>
-  <label class="sub">Suche <input id="sbSuche" placeholder="Fischart"></label><div class="sbgrid" id="steckbriefe"></div></section>
- <section class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
+ <section data-ansicht="pos" class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
+ <section data-ansicht="tiefe" class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
+ <section data-ansicht="zeit" class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
+ <section data-ansicht="wetter" class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
+ <section data-ansicht="koeder" class="card breit"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
+ <section data-ansicht="montage" class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
+ <section data-ansicht="heat" class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
+ <section data-ansicht="arten" class="card"><h2>Fischarten</h2><div class="note">Klick auf eine Fischart zeigt links den Steckbrief.</div><div class="scroll" id="tFisch"></div></section>
+ <section data-ansicht="liste" class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
+</div>
+ </div>
+ <nav class="menue" id="menue"><h2>Darstellung</h2></nav>
 </div>
 </main>
 <div class="tip" id="tip"></div>
@@ -350,11 +366,10 @@ function fischFehlt(img){
   const t=document.createElement("div");t.innerHTML=fischSvg(art);img.replaceWith(t.firstElementChild);
 }
 function bildStatus(){
-  const e=$("sbStatus");if(!e)return;const n=document.querySelectorAll("#steckbriefe article").length,f=BILDFEHLT.size;
-  if(BILDOK+f<n){e.textContent="Fischbilder werden geladen …";return}
-  if(!f){e.textContent=`Alle ${n} Fischbilder gefunden.`;return}
-  const rel=bildPfad([...BILDFEHLT][0],0);let bsp=rel;try{bsp=new URL(rel,document.baseURI).href}catch(_){}
-  e.innerHTML=`${BILDOK} von ${n} Fischbildern gefunden. Fehlend (erwarteter Dateiname, im Ordner <b>fische</b> oder im Hauptordner): ${[...BILDFEHLT].sort().map(a=>esc(a)+".jpeg").join(", ")}. Zum Prüfen diese Adresse im Browser öffnen: <a href="${esc(bsp)}" target="_blank" rel="noopener">${esc(bsp)}</a>`;
+  const e=$("sbStatus");if(!e)return;
+  if(!BILDFEHLT.size){e.textContent="";return}
+  const art=[...BILDFEHLT][0];
+  e.innerHTML=`Kein Foto für <b>${esc(art)}</b> gefunden (erwartet: Ordner <b>fische</b>, Datei <b>${esc(art)}.jpeg</b>); es wird eine Zeichnung gezeigt.`;
 }
 
 const WETTER={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
@@ -379,36 +394,49 @@ function perlenZu(L,koeder){
   return b?` <span class="perlenzu" title="häufigste Perlen mit diesem Köder">${perlenHtml(b.p)}</span>`:"";
 }
 function steckbriefe(){
-  const el=$("steckbriefe");if(!el)return;
+  const el=$("steckbrief");if(!el)return;
   BILDFEHLT.clear();BILDOK=0;
-  const filter=($("sbSuche").value||"").toLowerCase();
-  const arten=gruppiere(ALLE.filter(x=>x.fisch),x=>x.fisch);
-  const alle=new Map(ARTEN.map(a=>[a,[]]));for(const [a,l] of arten)alle.set(a,l);   // alle Arten des Gewässers, auch ohne Fang
-  const liste=[...alle].filter(([a])=>a.toLowerCase().includes(filter)).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],"de"));
-  if(!liste.length){el.innerHTML='<div class="note">Keine Fischart gefunden.</div>';return}
+  const art=$("fFisch").value;
+  if(!art){el.innerHTML='<div class="leer">Fisch auswählen</div>';$("sbStatus").textContent="";return}
+  const L=ALLE.filter(x=>x.fisch===art);
   const pct=r=>`${r.c} von ${r.t} (${fmt(r.c/r.t*100,0)} %)`;
-  el.innerHTML=liste.map(([art,L])=>{
-    const kgp=L.filter(x=>x.gewicht_g>0&&x.silber!=null).map(x=>x.silber/(x.gewicht_g/1000));
-    const ekp=L.filter(x=>x.gewicht_g>0&&x.ep>0).map(x=>x.ep/(x.gewicht_g/1000));
-    const gw=L.map(x=>x.gewicht_g).filter(v=>v>0);
-    const ungenau=L.filter(x=>x.silber_ungenau).length>L.length/2;
-    const co=beste(art,ALLE,zelle),ti=beste(art,ALLE,x=>x.tiefe_m!=null?Math.round(x.tiefe_m/5)*5:null),
-          st=beste(art,ALLE,x=>x.stunde!=null?+x.stunde:null),we=beste(art,ALLE,x=>x.wetter,1),
-          wi=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
-    const kd=beste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5,4);
-    const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
-    const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
-    const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
-    return`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
-      <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
-      <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>Silber je kg${ungenau?" (grob)":""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>EP je kg</span></div></div>
-      <h4>Beste Koordinaten</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
-      <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
-      <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
-      <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
-      <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v)+perlenZu(L,r.v))}
-    </div></article>`}).join("");
+  const kgp=L.filter(x=>x.gewicht_g>0&&x.silber!=null).map(x=>x.silber/(x.gewicht_g/1000));
+  const ekp=L.filter(x=>x.gewicht_g>0&&x.ep>0).map(x=>x.ep/(x.gewicht_g/1000));
+  const gw=L.map(x=>x.gewicht_g).filter(v=>v>0);
+  const ungenau=L.filter(x=>x.silber_ungenau).length>L.length/2;
+  const co=beste(art,ALLE,zelle),ti=beste(art,ALLE,x=>x.tiefe_m!=null?Math.round(x.tiefe_m/5)*5:null),
+        st=beste(art,ALLE,x=>x.stunde!=null?+x.stunde:null),we=beste(art,ALLE,x=>x.wetter,1),
+        wi=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
+  const kd=beste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5,4);
+  const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
+  const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
+  const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
+  el.innerHTML=`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
+    <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
+    <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>Silber je kg${ungenau?" (grob)":""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>EP je kg</span></div></div>
+    <h4>Beste Koordinaten</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
+    <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
+    <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
+    <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
+    <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v)+perlenZu(L,r.v))}
+  </div></article>`;
   bildStatus();
+}
+
+/* ---------- Darstellungsmenü (rechts) ---------- */
+const ANSICHTEN=[["karte","Karte"],["pos","Pro Position"],["tiefe","Pro Tiefe"],["zeit","Tageszeit"],["wetter","Wetter"],["koeder","Köder je Position"],["montage","Montage-Perioden"],["heat","Position × Tiefe"],["arten","Fischarten"],["liste","Fangliste"],["alle","Alles untereinander"]];
+let ANSICHT="karte";
+try{const h=decodeURIComponent(location.hash.slice(1));if(ANSICHTEN.some(a=>a[0]===h))ANSICHT=h}catch(_){}
+function ansichtSetzen(k){
+  ANSICHT=k;try{history.replaceState(null,"","#"+k)}catch(_){}
+  $("menue").querySelectorAll("button").forEach(b=>b.classList.toggle("an",b.dataset.k===k));
+  document.querySelectorAll("[data-ansicht]").forEach(c=>c.classList.toggle("weg",k!=="alle"&&c.dataset.ansicht!==k));
+  document.querySelector(".mitte .grid").classList.toggle("einzeln",k!=="alle");
+}
+function menueBauen(){
+  $("menue").innerHTML="<h2>Darstellung</h2>"+ANSICHTEN.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join("");
+  $("menue").querySelectorAll("button").forEach(b=>b.onclick=()=>ansichtSetzen(b.dataset.k));
+  ansichtSetzen(ANSICHT);
 }
 
 async function laden(){
@@ -426,19 +454,21 @@ async function laden(){
   ALLE.forEach(x=>{x.haken=hakenFuer(x);x.perlen=perlenFuer(x);x.perlenText=x.perlen.map(perlenCode).join(" ")});
   const zeiten=ALLE.map(x=>x.zeit).filter(Boolean).sort();
   $("stand").textContent=zeiten.length?"letzter Fang: "+new Date(zeiten[zeiten.length-1]).toLocaleString("de-DE"):"";
-  const arten=[...new Set(ALLE.map(x=>x.fisch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
-  $("fFisch").innerHTML='<option value="">alle</option>'+arten.map(a=>`<option>${esc(a)}</option>`).join("");
+  const anz=new Map();ALLE.forEach(x=>{if(x.fisch)anz.set(x.fisch,(anz.get(x.fisch)||0)+1)});
+  const arten=[...new Set([...ARTEN,...anz.keys()])].sort((a,b)=>a.localeCompare(b,"de"));
+  $("fFisch").innerHTML='<option value="">alle Fische</option>'+arten.map(a=>`<option value="${esc(a)}">${esc(a)}${anz.get(a)?` (${anz.get(a)})`:""}</option>`).join("");
+  menueBauen();
   zeichnen();
   steckbriefe();
 }
 
 /* ---------- Filter / Kennzahlen ---------- */
-function auswahl(){
+function auswahl(ohneFisch){
   const von=$("fVon").value,bis=$("fBis").value,fi=$("fFisch").value,po=$("fPos").value;
   return ALLE.filter(x=>{
     const tag=x.zeit?new Date(x.zeit).toLocaleDateString("sv-SE"):"";
     if(von&&tag<von)return false;if(bis&&tag>bis)return false;
-    if(fi&&x.fisch!==fi)return false;
+    if(fi&&!ohneFisch&&x.fisch!==fi)return false;
     if(po==="manuell"&&!(x.position&&x.position_quelle==="manuell"))return false;
     if(po==="gesetzt"&&!x.position)return false;
     return true;
@@ -524,8 +554,8 @@ function zeichnen(){
   // Heatmap
   heat($("cHeat"),L,tiefen);
   // Arten
-  const ga=[...gruppiere(L,x=>x.fisch)].sort((a,b)=>b[1].length-a[1].length);
-  tabelle($("tFisch"),["Fisch","Fänge","Ø Gewicht","Max","Silber ≈"],ga.map(([k,l])=>[esc(k),l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  const ga=[...gruppiere(auswahl(true),x=>x.fisch)].sort((a,b)=>b[1].length-a[1].length);
+  tabelle($("tFisch"),["Fisch","Fänge","Ø Gewicht","Max","Silber ≈"],ga.map(([k,l])=>[{h:`<a class="artlink" data-art="${esc(k)}" title="Steckbrief anzeigen">${esc(k)}</a>`,s:k},l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
   karte(L);
   liste(L);
 }
@@ -604,8 +634,9 @@ function liste(L){
   el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
 }
 ["fVon","fBis","fFisch","fPos","fMass"].forEach(id=>$(id).addEventListener("change",zeichnen));
-$("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen()};
-$("sbSuche").addEventListener("input",steckbriefe);
+$("fFisch").addEventListener("change",steckbriefe);
+$("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen();steckbriefe()};
+$("tFisch").addEventListener("click",e=>{const a=e.target.closest("a.artlink");if(!a)return;e.preventDefault();$("fFisch").value=a.dataset.art;zeichnen();steckbriefe()});
 laden();
 </script>
 </body>
