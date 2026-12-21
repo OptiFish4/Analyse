@@ -44,7 +44,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .karte{max-width:900px;margin:auto;overflow:hidden;border-radius:6px}.karte svg{overflow:hidden}.karte circle{cursor:default}
 .sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:8px}
 .sb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf)}
-.sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}
+.sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}.sbbild img.fotofisch{display:block;width:100%;height:130px;object-fit:contain;mix-blend-mode:multiply}
 .sbk{padding:8px 12px 12px}.sbk h3{margin:0;font-size:16px}.sbk h4{margin:10px 0 2px;font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .perlenzu{white-space:nowrap}.sbtxt{font-size:12px;color:var(--tx2);margin:2px 0 4px}.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
 .sbzahlen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sbzahlen div{background:var(--bg);border-radius:8px;padding:6px 10px}
@@ -79,7 +79,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
  <section class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
  <section class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
  <section class="card"><h2>Fischarten</h2><div class="scroll" id="tFisch"></div></section>
- <section class="card breit"><h2>Steckbriefe</h2><div class="note">Zu jeder Fischart: Wert je kg, die besten Orte, Tiefen, Zeiten, Wetter und Köder aus deinen Fängen (alle Fänge, unabhängig vom Filter oben). „Beste“ heißt: Anteil dieser Art an allen Fängen mit dieser Koordinate, Tiefe, Stunde oder diesem Köder – nicht nur die höchste Anzahl. Hinter jedem Eintrag steht: Fänge der Art von allen Fängen dort. Silber ist geschätzt, solange der Marktpreis nicht angelernt ist. Die Fischbilder sind eigene schematische Zeichnungen und keine Grafiken aus dem Spiel.</div>
+ <section class="card breit"><h2>Steckbriefe</h2><div class="note">Zu jeder Fischart: Wert je kg, die besten Orte, Tiefen, Zeiten, Wetter und Köder aus deinen Fängen (alle Fänge, unabhängig vom Filter oben). „Beste“ heißt: Anteil dieser Art an allen Fängen mit dieser Koordinate, Tiefe, Stunde oder diesem Köder – nicht nur die höchste Anzahl. Hinter jedem Eintrag steht: Fänge der Art von allen Fängen dort. Silber ist geschätzt, solange der Marktpreis nicht angelernt ist. Die Fischbilder sind eigene Zeichnungen oder mit KI erzeugte Illustrationen und keine Grafiken aus dem Spiel.</div>
   <label class="sub">Suche <input id="sbSuche" placeholder="Fischart"></label><div class="sbgrid" id="steckbriefe"></div></section>
  <section class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
 </div>
@@ -316,6 +316,16 @@ function fischSvg(name){
   if(o.schnabel){const xs=X(0),yn=cy+1;p+=`<path d="M${xs+1},${yn-2.5} L${xs-o.schnabel},${yn+(o.rueckenhoch?-3:0)} L${xs+1},${yn+3.5}Z" fill="${o.r}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>`}
   return kopf+p+"</svg>";
 }
+/* Fischbilder: Datei fische/<Name>.png (oder .jpg/.jpeg/.webp); fehlt sie, erscheint die Zeichnung. */
+const BILDENDUNGEN=["png","jpg","jpeg","webp"];
+function fischBild(art){
+  return`<img class="fotofisch" src="fische/${encodeURIComponent(art)}.png" alt="${esc(art)}" data-art="${esc(art)}" data-i="0" loading="lazy" onerror="fischFehlt(this)">`;
+}
+function fischFehlt(img){
+  const i=+img.dataset.i+1,art=img.dataset.art;
+  if(i<BILDENDUNGEN.length){img.dataset.i=i;img.src=`fische/${encodeURIComponent(art)}.${BILDENDUNGEN[i]}`;return}
+  const t=document.createElement("div");t.innerHTML=fischSvg(art);img.replaceWith(t.firstElementChild);
+}
 const WETTER={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
 const median=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 function windInfo(w){const m=/^\s*([A-Z]{1,3})\s+([\d.,]+)\s*m\/s/.exec(w||"");if(!m)return null;const v=parseFloat(m[2].replace(",","."));
@@ -356,7 +366,7 @@ function steckbriefe(){
     const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
     const wenig=L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
     const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
-    return`<article class="sb"><div class="sbbild">${fischSvg(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
+    return`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
       <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
       <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>Silber je kg${ungenau?" (grob)":""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>EP je kg</span></div></div>
       <h4>Beste Koordinaten</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
