@@ -385,6 +385,12 @@ function beste(art,alle,key,k=3,glaett=8){
   return[...sp].map(([v,c])=>({v,c,t:tot.get(v),s:(c+glaett*p0)/(tot.get(v)+glaett)}))
     .filter(r=>r.c>=(n>=40?3:n>=8?2:1)).sort((a,b)=>b.s-a.s||b.c-a.c).slice(0,k);
 }
+/* Häufigste Werte nur nach absoluter Zahl der gefangenen Fische dieser Art (ohne Vergleich mit anderen Arten). */
+function haeufigste(art,alle,key,k=5){
+  const m=new Map();let n=0;
+  for(const x of alle){if(x.fisch!==art)continue;const v=key(x);if(v==null||v==="")continue;n++;m.set(v,(m.get(v)||0)+1)}
+  return[...m].map(([v,c])=>({v,c,n})).sort((a,b)=>b.c-a.c||String(a.v).localeCompare(String(b.v),"de")).slice(0,k);
+}
 const zelle=x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");if(!m)return null;const a=Math.floor(+m[1]/50)*50,b=Math.floor(+m[2]/50)*50;return`${a}|${b}`};
 /* häufigste Perlenkombination zu einem Köder (aus den Fängen dieser Art), als Farbpunkte */
 function perlenZu(L,koeder){
@@ -407,7 +413,7 @@ function steckbriefe(){
   const co=beste(art,ALLE,zelle),ti=beste(art,ALLE,x=>x.tiefe_m!=null?Math.round(x.tiefe_m/5)*5:null),
         st=beste(art,ALLE,x=>x.stunde!=null?+x.stunde:null),we=beste(art,ALLE,x=>x.wetter,1),
         wi=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
-  const kd=beste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5,4);
+  const kd=haeufigste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5);
   const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
   const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
   const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
@@ -418,7 +424,7 @@ function steckbriefe(){
     <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
     <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
     <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
-    <h4>Beste Köder (Top 5)</h4>${zl(kd,r=>esc(r.v)+perlenZu(L,r.v))}
+    <h4>Beste Köder (meiste Fänge)</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>'}
   </div></article>`;
   bildStatus();
 }
