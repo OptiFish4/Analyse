@@ -41,7 +41,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .leg{display:flex;gap:12px;font-size:12px;color:var(--tx2);flex-wrap:wrap;margin-bottom:4px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 #status{padding:6px 20px}
-.karte{max-width:900px;margin:auto;overflow:hidden;border-radius:6px}.karte svg{overflow:hidden}.karte circle{cursor:default}
+.karte{max-width:900px;margin:auto;overflow:hidden;border-radius:6px}.karte svg{overflow:hidden;touch-action:none;cursor:grab}.karte svg.zieht{cursor:grabbing}.karte circle{cursor:default}
 .sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:8px}
 .sb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf)}
 .sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}.sbbild img.fotofisch{display:block;width:100%;height:130px;object-fit:contain;mix-blend-mode:multiply}
@@ -67,7 +67,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
- <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel). Farbe = Position; Maus über einen Punkt zeigt den Fang.</div>
+ <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel). Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
   <div class="leg" id="legKarte"></div>
   <label class="note"><input type="checkbox" id="kGebiete" checked> Empfohlene Gebiete</label> &nbsp; <label class="note">Ausschnitt <select id="kZoom"><option value="fang">auf die Fänge zoomen</option><option value="ganz">ganze Karte</option></select></label>
   <div id="cKarte"></div></section>
@@ -308,13 +308,14 @@ function fischSvg(name){
   return kopf+p+"</svg>";
 }
 /* Fischbilder: Datei fische/<Name>.png (oder .jpg/.jpeg/.webp); fehlt sie, erscheint die Zeichnung. */
-const BILDENDUNGEN=["png","jpg","jpeg","webp","JPG","PNG","JPEG"],BILDFEHLT=new Set();let BILDOK=0;
+const BILDENDUNGEN=["jpeg","jpg","png","webp","JPG","JPEG","PNG"],BILDORTE=["fische/",""],BILDFEHLT=new Set();let BILDOK=0;
+const bildPfad=(art,i)=>BILDORTE[Math.floor(i/BILDENDUNGEN.length)]+encodeURIComponent(art)+"."+BILDENDUNGEN[i%BILDENDUNGEN.length];
 function fischBild(art){
-  return`<img class="fotofisch" src="fische/${encodeURIComponent(art)}.png" alt="${esc(art)}" data-art="${esc(art)}" data-i="0" onload="BILDOK++;bildStatus()" onerror="fischFehlt(this)">`;
+  return`<img class="fotofisch" src="${bildPfad(art,0)}" alt="${esc(art)}" data-art="${esc(art)}" data-i="0" onload="BILDOK++;bildStatus()" onerror="fischFehlt(this)">`;
 }
 function fischFehlt(img){
   const i=+img.dataset.i+1,art=img.dataset.art;
-  if(i<BILDENDUNGEN.length){img.dataset.i=i;img.src=`fische/${encodeURIComponent(art)}.${BILDENDUNGEN[i]}`;return}
+  if(i<BILDENDUNGEN.length*BILDORTE.length){img.dataset.i=i;img.src=bildPfad(art,i);return}
   BILDFEHLT.add(art);bildStatus();
   const t=document.createElement("div");t.innerHTML=fischSvg(art);img.replaceWith(t.firstElementChild);
 }
@@ -322,8 +323,8 @@ function bildStatus(){
   const e=$("sbStatus");if(!e)return;const n=document.querySelectorAll("#steckbriefe article").length,f=BILDFEHLT.size;
   if(BILDOK+f<n){e.textContent="Fischbilder werden geladen …";return}
   if(!f){e.textContent=`Alle ${n} Fischbilder gefunden.`;return}
-  const rel="fische/"+encodeURIComponent([...BILDFEHLT][0])+".jpg";let bsp=rel;try{bsp=new URL(rel,document.baseURI).href}catch(_){}
-  e.innerHTML=`${BILDOK} von ${n} Fischbildern gefunden. Fehlend (erwarteter Dateiname im Ordner <b>fische</b>): ${[...BILDFEHLT].sort().map(a=>esc(a)+".jpg").join(", ")}. Zum Prüfen diese Adresse im Browser öffnen: <a href="${esc(bsp)}" target="_blank" rel="noopener">${esc(bsp)}</a>`;
+  const rel=bildPfad([...BILDFEHLT][0],0);let bsp=rel;try{bsp=new URL(rel,document.baseURI).href}catch(_){}
+  e.innerHTML=`${BILDOK} von ${n} Fischbildern gefunden. Fehlend (erwarteter Dateiname, im Ordner <b>fische</b> oder im Hauptordner): ${[...BILDFEHLT].sort().map(a=>esc(a)+".jpeg").join(", ")}. Zum Prüfen diese Adresse im Browser öffnen: <a href="${esc(bsp)}" target="_blank" rel="noopener">${esc(bsp)}</a>`;
 }
 
 const WETTER={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
@@ -494,7 +495,7 @@ const GEBIETE=[
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
-  $("legKarte").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:#fff;border:1px solid #888"></i>ohne Position</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`+($("kGebiete").checked?GEBIETE.map(G=>`<span><i style="background:#ffd400;border:1px solid #000"></i>${G.n} ${G.name}</span>`).join(""):"");
+  $("legKarte").innerHTML=`<span><i style="background:var(--s1);border-radius:50%"></i>Fang</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`+($("kGebiete").checked?GEBIETE.map(G=>`<span><i style="background:#ffd400;border:1px solid #000"></i>${G.n} ${G.name}</span>`).join(""):"");
   let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
   if($("kZoom").value==="fang"&&pkt.length){
     const xs=pkt.map(q=>q.p[0]),ys=pkt.map(q=>q.p[1]);
@@ -503,16 +504,40 @@ function karte(L){
     vx=Math.min(Math.max(cx-vw/2,0),KARTE.breite-vw);vy=Math.min(Math.max(cy-vh/2,0),KARTE.hoehe-vh);
     if(vw>KARTE.breite){vx=0;vy=0;vw=KARTE.breite;vh=KARTE.hoehe}
   }
-  const r=vw/KARTE.breite*4.2;
-  el.innerHTML=`<div class="karte"><svg viewBox="${vx} ${vy} ${vw} ${vh}"><image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
-    ($("kGebiete").checked?GEBIETE.map((G,i)=>{const a=koordPixel(G.x0,G.y1),z=koordPixel(G.x1,G.y0),w=z[0]-a[0],h=z[1]-a[1],f=vw/KARTE.breite;
+  const V0={x:vx,y:vy,w:vw,h:vh},V={...V0},asp=vw/vh;
+  el.innerHTML=`<div class="karte"><svg></svg></div>`;
+  const svg=el.querySelector("svg");
+  function zeichnen(){
+    const f=V.w/KARTE.breite,r=f*4.2;
+    svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);
+    svg.innerHTML=`<image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
+    ($("kGebiete").checked?GEBIETE.map((G,i)=>{const a=koordPixel(G.x0,G.y1),z=koordPixel(G.x1,G.y0),w=z[0]-a[0],h=z[1]-a[1];
       return `<g class="gebiet" data-g="${i}"><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#ffd400" fill-opacity=".18" stroke="#000" stroke-width="${(f*3.4).toFixed(2)}" stroke-opacity=".7"/><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#ffd400" stroke-width="${(f*1.8).toFixed(2)}" stroke-dasharray="${(f*6).toFixed(1)} ${(f*3).toFixed(1)}"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(f*9).toFixed(1)}" fill="#ffd400" stroke="#000" stroke-width="${(f*1.2).toFixed(2)}"/><text x="${a[0].toFixed(1)}" y="${(a[1]+f*3.8).toFixed(1)}" text-anchor="middle" font-size="${(f*11).toFixed(1)}" font-weight="700" fill="#000">${G.n}</text></g>`}).join(""):"")+
-    pkt.map((q,i)=>`<circle data-i="${i}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="${q.x.position?POSFARBE[q.x.position]:"#fff"}" fill-opacity=".85" stroke="#000" stroke-opacity=".55" stroke-width="${(r/4).toFixed(2)}"/>`).join("")+`</svg></div>`;
-  el.querySelectorAll(".gebiet").forEach(g=>{const G=GEBIETE[+g.dataset.g];
-    g.onmousemove=e=>tipShow(e,`<b>Gebiet ${G.n} · ${G.name}</b><br>Koordinaten ${G.x0}–${G.x1} : ${G.y0}–${G.y1}<br>${G.info}`);g.onmouseleave=tipHide});
-  el.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
-    c.onmousemove=e=>tipShow(e,`<b>${esc(x.fisch)}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):""}<br>Koordinaten ${esc(q.k)}<br>Tiefe ${x.tiefe_m??"–"} m · Position ${x.position?esc(POSNAME[x.position]):"–"}`);
-    c.onmouseleave=tipHide});
+      pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="var(--s1)" fill-opacity=".8" stroke="#000" stroke-opacity=".55" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
+    svg.querySelectorAll(".gebiet").forEach(g=>{const G=GEBIETE[+g.dataset.g];
+      g.onmousemove=e=>tipShow(e,`<b>Gebiet ${G.n} · ${G.name}</b><br>Koordinaten ${G.x0}–${G.x1} : ${G.y0}–${G.y1}<br>${G.info}`);g.onmouseleave=tipHide});
+    svg.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
+      c.onmousemove=e=>tipShow(e,`<b>${esc(x.fisch)}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):""}<br>Koordinaten ${esc(q.k)}<br>Tiefe ${x.tiefe_m??"–"} m · Position ${x.position?esc(POSNAME[x.position]):"–"}`);
+      c.onmouseleave=tipHide});
+  }
+  let wartet=false;const plan=()=>{if(wartet)return;wartet=true;setTimeout(()=>{wartet=false;zeichnen()},16)};
+  const begrenzen=()=>{V.x=Math.min(Math.max(V.x,0),KARTE.breite-V.w);V.y=Math.min(Math.max(V.y,0),KARTE.hoehe-V.h)};
+  svg.addEventListener("wheel",e=>{          // Mausrad: zoomen um die Mausposition
+    e.preventDefault();tipHide();
+    const rc=svg.getBoundingClientRect(),mx=V.x+(e.clientX-rc.left)/rc.width*V.w,my=V.y+(e.clientY-rc.top)/rc.height*V.h;
+    const faktor=e.deltaY<0?1/1.25:1.25;
+    let nw=Math.min(KARTE.breite,Math.max(50,V.w*faktor)),nh=nw/asp;
+    if(nh>KARTE.hoehe){nh=KARTE.hoehe;nw=nh*asp}
+    V.x=mx-(mx-V.x)*(nw/V.w);V.y=my-(my-V.y)*(nh/V.h);V.w=nw;V.h=nh;begrenzen();plan();
+  },{passive:false});
+  let zug=null;                              // Ziehen mit gedrückter Maustaste: verschieben
+  svg.addEventListener("pointerdown",e=>{if(e.button!==0)return;zug={sx:e.clientX,sy:e.clientY,x:V.x,y:V.y};svg.setPointerCapture(e.pointerId);svg.classList.add("zieht")});
+  svg.addEventListener("pointermove",e=>{if(!zug)return;tipHide();const rc=svg.getBoundingClientRect();
+    V.x=zug.x-(e.clientX-zug.sx)/rc.width*V.w;V.y=zug.y-(e.clientY-zug.sy)/rc.height*V.h;begrenzen();plan()});
+  const ende=()=>{zug=null;svg.classList.remove("zieht")};
+  svg.addEventListener("pointerup",ende);svg.addEventListener("pointercancel",ende);
+  svg.addEventListener("dblclick",()=>{Object.assign(V,V0);plan()});   // Doppelklick: Ausgangsansicht
+  zeichnen();
 }
 function mass0(l,k){const w=l.filter(x=>x[k]!=null);return w.length?w.reduce((s,x)=>s+(+x[k]),0)/w.length:null}
 function stapel(el,tiefen,holen,beschr){
