@@ -12,7 +12,7 @@
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--ocean:#4a9ad8;--bg:#0b1624;--surf:#112135;--tx:#e8eff7;--tx2:#8fa3ba;--grid:#1d3149;--line:#27405c;
  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--seq:#338ced;--warn:#e0a040}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif}
 header.kopf{background:var(--navy);color:#fff;padding:0;position:relative;overflow:hidden;border-bottom:3px solid var(--signal)}
 header.kopf .wellen{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:34px;opacity:.9}
 .kopfinnen{max-width:1560px;margin:auto;padding:14px 20px 26px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;position:relative}
@@ -79,6 +79,9 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .card.weg{display:none}
 a.artlink{color:var(--ocean);cursor:pointer;text-decoration:none}a.artlink:hover{text-decoration:underline}
 @media (max-width:1100px){.rahmen{grid-template-columns:minmax(0,1fr)}.links,.menue{position:static;max-height:none}.menue{order:1;display:flex;flex-wrap:wrap;gap:4px}.menue h2{width:100%}.menue button{width:auto}.links{order:2}.mitte{order:3}}
+.sprachen{margin-left:auto;display:flex;gap:4px;position:relative;z-index:2}
+.sprachen button{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.sprachen button:hover{background:#ffffff2e}.sprachen button.an{background:var(--signal);border-color:var(--signal);color:#fff}
 th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decoration:underline}th.sk.auf::after{content:" ▲";font-size:.7em}th.sk.ab::after{content:" ▼";font-size:.7em}
 </style>
 </head>
@@ -89,34 +92,34 @@ th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decora
   <path d="M10 34c7-10 20-12 31-3 2 1.600 3.600 3 5 4.200l8-7v20l-8-7c-1.400 1.200-3 2.600-5 4.200-11 9-24 7-31-3z" fill="#fff"/>
   <circle cx="18" cy="32" r="2.600" fill="#ff5a1f"/>
   <path d="M27 24v-4M33 24v-8M39 24v-12M45 24v-16" stroke="#2ec4b6" stroke-width="3.200" stroke-linecap="round"/>
-</svg><div><div class="wort">Opti<b>Fish</b><i>4</i></div><div class="claim">Fangauswertung</div></div></a><span class="sub" id="stand"></span></div></header>
+</svg><div><div class="wort">Opti<b>Fish</b><i>4</i></div><div class="claim" data-i="claim">Fangauswertung</div></div></a><span class="sub" id="stand"></span><div class="sprachen" id="sprachen" role="group" aria-label="Sprache / Language"></div></div></header>
 <div id="status" class="sub"></div>
 <main>
 <div class="filter" id="filter">
- <label>Von<input type="date" id="fVon"></label>
- <label>Bis<input type="date" id="fBis"></label>
- <label>Fischart<select id="fFisch"></select></label>
- <label>Position<select id="fPos"><option value="alle">alle Fänge</option><option value="manuell">nur von Hand gesetzt (F5–F8)</option><option value="gesetzt">nur mit Position</option></select></label>
- <label>Wert<select id="fMass"><option value="n">Anzahl Fänge</option><option value="gew">Ø Gewicht (g)</option><option value="silber">Silber je Fang (≈)</option><option value="ep">EP je Fang</option></select></label>
- <button id="fReset">Zurücksetzen</button>
+ <label><span data-i="von">Von</span><input type="date" id="fVon"></label>
+ <label><span data-i="bis">Bis</span><input type="date" id="fBis"></label>
+ <label><span data-i="fisch">Fischart</span><select id="fFisch"></select></label>
+ <label><span data-i="pos">Position</span><select id="fPos"><option value="alle" data-i="alleFaenge">alle Fänge</option><option value="manuell" data-i="manuell">nur von Hand gesetzt (F5–F8)</option><option value="gesetzt" data-i="gesetzt">nur mit Position</option></select></label>
+ <label><span data-i="wert">Wert</span><select id="fMass"><option value="n" data-i="mN">Anzahl Fänge</option><option value="gew" data-i="mGew">Ø Gewicht (g)</option><option value="silber" data-i="mSilber">Silber je Fang (≈)</option><option value="ep" data-i="mEp">EP je Fang</option></select></label>
+ <button id="fReset" data-i="reset">Zurücksetzen</button>
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="rahmen">
  <aside class="links" id="links"><div id="steckbrief"></div><div class="note" id="sbStatus"></div></aside>
  <div class="mitte">
 <div class="grid">
- <section data-ansicht="karte" class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
+ <section data-ansicht="karte" class="card breit"><h2 data-i="a_karte">Karte</h2><div class="note" data-i="note_karte">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
   <div class="leg" id="legKarte"></div>
   <div id="cKarte"></div></section>
- <section data-ansicht="pos" class="card"><h2>Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
- <section data-ansicht="tiefe" style="display:none" class="card"><h2>Pro Tiefe (m)</h2><div class="note">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
- <section data-ansicht="zeit" style="display:none" class="card"><h2>Tageszeit (Spielzeit)</h2><div class="note">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
- <section data-ansicht="wetter" style="display:none" class="card"><h2>Wetter</h2><div id="cWetter"></div></section>
- <section data-ansicht="koeder" class="card breit"><h2>Köder je Position</h2><div class="note">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
- <section data-ansicht="montage" class="card"><h2>Montage-Perioden</h2><div class="note">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
- <section data-ansicht="heat" class="card"><h2>Position × Tiefe</h2><div class="note">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
- <section data-ansicht="arten" class="card"><h2>Fischarten</h2><div class="note">Klick auf eine Fischart zeigt links den Steckbrief.</div><div class="scroll" id="tFisch"></div></section>
- <section data-ansicht="liste" class="card breit"><h2>Fangliste</h2><div class="note">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
+ <section data-ansicht="pos" class="card"><h2 data-i="a_pos">Pro Position</h2><div class="note" id="posNote"></div><div id="cPos"></div></section>
+ <section data-ansicht="tiefe" style="display:none" class="card"><h2 data-i="sec_tiefe">Pro Tiefe (m)</h2><div class="note" data-i="note_tiefe">Fänge nach Wassertiefe, farbig nach Position.</div><div class="leg" id="legPos"></div><div id="cTiefe"></div></section>
+ <section data-ansicht="zeit" style="display:none" class="card"><h2 data-i="sec_zeit">Tageszeit (Spielzeit)</h2><div class="note" data-i="note_zeit">Stunde der Spielzeit beim Fang.</div><div id="cStunde"></div></section>
+ <section data-ansicht="wetter" style="display:none" class="card"><h2 data-i="sec_wetter">Wetter</h2><div id="cWetter"></div></section>
+ <section data-ansicht="koeder" class="card breit"><h2 data-i="a_koeder">Köder je Position</h2><div class="note" data-i="note_koeder">Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).</div><div class="scroll" id="tKoeder"></div></section>
+ <section data-ansicht="montage" class="card"><h2 data-i="a_montage">Montage-Perioden</h2><div class="note" data-i="note_montage">Eine Periode läuft, bis du die Montage im Spiel änderst.</div><div class="scroll" id="tMontage"></div></section>
+ <section data-ansicht="heat" class="card"><h2 data-i="a_heat">Position × Tiefe</h2><div class="note" data-i="note_heat">Anzahl Fänge je Feld; dunkler = mehr.</div><div class="scroll" id="cHeat"></div></section>
+ <section data-ansicht="arten" class="card"><h2 data-i="a_arten">Fischarten</h2><div class="note" data-i="note_arten">Klick auf eine Fischart zeigt links den Steckbrief.</div><div class="scroll" id="tFisch"></div></section>
+ <section data-ansicht="liste" class="card breit"><h2 data-i="a_liste">Fangliste</h2><div class="note" data-i="note_liste">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
 </div>
  </div>
  <nav class="menue" id="menue"><h2>Darstellung</h2></nav>
@@ -128,14 +131,36 @@ th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decora
   <path d="M10 34c7-10 20-12 31-3 2 1.600 3.600 3 5 4.200l8-7v20l-8-7c-1.400 1.200-3 2.600-5 4.200-11 9-24 7-31-3z" fill="#fff"/>
   <circle cx="18" cy="32" r="2.600" fill="#ff5a1f"/>
   <path d="M27 24v-4M33 24v-8M39 24v-12M45 24v-16" stroke="#2ec4b6" stroke-width="3.200" stroke-linecap="round"/>
-</svg><span><b>OptiFish4</b> · Fangauswertung für Russian Fishing 4</span><span>Eigene Auswertung aus selbst erfassten Fängen. Inoffizielles Fan-Projekt, nicht mit den Entwicklern des Spiels verbunden.</span></footer>
+</svg><span><b>OptiFish4</b> · <span data-i="footer1">Fangauswertung für Russian Fishing 4</span></span><span data-i="footer2">Eigene Auswertung aus selbst erfassten Fängen. Inoffizielles Fan-Projekt, nicht mit den Entwicklern des Spiels verbunden.</span></footer>
 <div class="tip" id="tip"></div>
 <script src="config.js"></script>
 <script>
 "use strict";
 const CFG=window.RF4_CONFIG||{};
+const I18N={"de": {"title": "OptiFish4 – Fangauswertung", "claim": "Fangauswertung", "von": "Von", "bis": "Bis", "fisch": "Fischart", "pos": "Position", "wert": "Wert", "alleFaenge": "alle Fänge", "manuell": "nur von Hand gesetzt (F5–F8)", "gesetzt": "nur mit Position", "mN": "Anzahl Fänge", "mGew": "Ø Gewicht (g)", "mSilber": "Silber je Fang (≈)", "mEp": "EP je Fang", "mName_n": "Fänge", "mName_gew": "Ø Gewicht (g)", "mName_silber": "Ø Silber je Fang", "mName_ep": "Ø EP je Fang", "reset": "Zurücksetzen", "alleFische": "alle Fische", "menu": "Darstellung", "a_karte": "Karte", "a_pos": "Pro Position", "a_koeder": "Köder je Position", "a_montage": "Montage-Perioden", "a_heat": "Position × Tiefe", "a_arten": "Fischarten", "a_liste": "Fangliste", "a_alle": "Alles untereinander", "note_karte": "Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.", "note_koeder": "Welcher Köder mit welchen Perlen an der Position hing (nur Fänge mit erfasster Montage).", "note_montage": "Eine Periode läuft, bis du die Montage im Spiel änderst.", "note_heat": "Anzahl Fänge je Feld; dunkler = mehr.", "note_arten": "Klick auf eine Fischart zeigt links den Steckbrief.", "note_liste": "Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.", "sec_tiefe": "Pro Tiefe (m)", "note_tiefe": "Fänge nach Wassertiefe, farbig nach Position.", "sec_zeit": "Tageszeit (Spielzeit)", "note_zeit": "Stunde der Spielzeit beim Fang.", "sec_wetter": "Wetter", "footer1": "Fangauswertung für Russian Fishing 4", "footer2": "Eigene Auswertung aus selbst erfassten Fängen. Inoffizielles Fan-Projekt, nicht mit den Entwicklern des Spiels verbunden.", "kpi_n": "Fänge", "kpi_gew": "Gesamtgewicht", "kpi_silber": "Silber (geschätzt)", "kpi_ep": "Erfahrungspunkte", "kpi_hand": "Positionen von Hand gesetzt", "posNote_wert": "Wert: {m}. ", "posNote_ohne": "Nicht enthalten (ohne Position): {n}. ", "warnAuto": "Positionen der Automatik sind noch nicht zuverlässig; für gesicherte Zahlen oben „nur von Hand gesetzt“ wählen.", "leg_ohnePos": "ohne Position", "leg_fang": "Fang", "leg_koord": "{a} von {b} Fängen mit Koordinaten", "tip_faenge": "Fänge", "tip_gesamt": "Gesamtgewicht", "tip_koord": "Koordinaten", "tip_tiefe": "Tiefe", "tip_koeder": "Köder", "uhrFmt": "{h}:00–{h}:59 Uhr", "th_pos": "Position", "th_koeder": "Köder", "th_haken": "Haken", "th_perlen": "Perlen", "th_faenge": "Fänge", "th_avg": "Ø Gewicht", "th_silber": "Silber ≈", "th_periode": "Periode", "th_seit": "Seit", "th_fisch": "Fisch", "th_max": "Max", "th_zeit": "Zeit", "th_gewicht": "Gewicht", "th_tiefe": "Tiefe", "th_std": "Std.", "th_wetter": "Wetter", "th_ep": "EP", "k_keine": "Keine Daten.", "k_tiefe": "Keine Tiefenwerte.", "sortTip": "Zum Sortieren klicken", "stecTip": "Steckbrief anzeigen", "listeNote": "* Position von der Automatik · ? Silber ungenau geschätzt", "st_laden": "Lade Daten …", "st_demo1": "Beispieldaten (zufällig erzeugt, keine echten Fänge).", "st_demo2": " Trage in config.js deine Datenbank ein, dann erscheinen deine Fänge.", "st_leer": "Die Datenbank ist noch leer. Starte das Tool und fange einen Fisch.", "st_fehler": "Daten konnten nicht geladen werden: ", "st_letzter": "letzter Fang: ", "sb_waehlen": "Fisch auswählen", "sb_keinFang": "Noch kein Fang dieser Art.", "sb_wenig": "Nur {n} – die Tendenzen sind unsicher.", "avg": "Ø", "groesster": "größter", "sb_silberKg": "Silber je kg", "sb_grob": " (grob)", "sb_epKg": "EP je kg", "h_koord": "Beste Koordinaten", "h_tiefe": "Beste Tiefen", "h_zeit": "Beste Uhrzeiten (Spielzeit)", "h_wetter": "Wetter und Wind", "h_koeder": "Beste Köder", "keineDaten": "noch keine Daten", "zeitFmt": "{a}–{b} Uhr", "windFmt": "Wind {x}", "windRichtung": ", meist aus {r}", "wind1": "schwach (unter 3 m/s)", "wind2": "mäßig (3–5 m/s)", "wind3": "stark (über 5 m/s)", "bildFehlt": "Kein Foto für <b>{a}</b> gefunden (erwartet: Ordner <b>fische</b>, Datei <b>{f}.jpeg</b>); es wird eine Zeichnung gezeigt.", "zeichnung": "Zeichnung {a}", "pos1": "Pilker/Jig", "pos2": "Unterer Beifänger", "pos3": "Mittlerer Beifänger", "pos4": "Oberer Beifänger", "w_sonne": "sonnig", "w_wolke": "bewölkt", "w_wolke_sonne": "wechselhaft", "w_regen": "Regen", "w_mond": "klare Nacht", "w_wolke_mond": "bewölkte Nacht", "w_nebel": "Nebel", "w_gewitter": "Gewitter", "w_schnee": "Schnee", "p_WHT": "weiß", "p_BLK": "schwarz", "p_ORN": "orange", "p_FLU": "leuchtgrün", "p_BLU": "blau", "p_GRN": "grün", "p_RED": "rot", "p_ROS": "rosa", "p_YEL": "gelb", "u_kg": "kg", "u_g": "g", "u_m": "m"}, "en": {"title": "OptiFish4 – Catch analysis", "claim": "Catch analysis", "von": "From", "bis": "To", "fisch": "Species", "pos": "Position", "wert": "Value", "alleFaenge": "all catches", "manuell": "only set by hand (F5–F8)", "gesetzt": "only with position", "mN": "Number of catches", "mGew": "Avg. weight (g)", "mSilber": "Silver per catch (≈)", "mEp": "XP per catch", "mName_n": "Catches", "mName_gew": "Avg. weight (g)", "mName_silber": "Avg. silver per catch", "mName_ep": "Avg. XP per catch", "reset": "Reset", "alleFische": "all fish", "menu": "View", "a_karte": "Map", "a_pos": "Per position", "a_koeder": "Bait per position", "a_montage": "Rig periods", "a_heat": "Position × depth", "a_arten": "Species", "a_liste": "Catch list", "a_alle": "Everything below each other", "note_karte": "Catch locations in the Norwegian Sea (in-game coordinates) on a sea chart with depth zones (darker = shallower, lighter = deeper) and soundings in metres. Hover over a dot to see the catch. Mouse wheel = zoom, drag with the mouse button held = pan, double-click = back to the initial view.", "note_koeder": "Which bait with which beads was on each position (only catches with a recorded rig).", "note_montage": "A period lasts until you change the rig in the game.", "note_heat": "Number of catches per cell; darker = more.", "note_arten": "Click a species to show its profile on the left.", "note_liste": "Click a column heading to sort. The newest 300 catches of the selection.", "sec_tiefe": "Per depth (m)", "note_tiefe": "Catches by water depth, coloured by position.", "sec_zeit": "Time of day (in-game time)", "note_zeit": "Hour of in-game time at the catch.", "sec_wetter": "Weather", "footer1": "Catch analysis for Russian Fishing 4", "footer2": "Own analysis of self-recorded catches. Unofficial fan project, not affiliated with the developers of the game.", "kpi_n": "Catches", "kpi_gew": "Total weight", "kpi_silber": "Silver (estimated)", "kpi_ep": "Experience points", "kpi_hand": "Positions set by hand", "posNote_wert": "Value: {m}. ", "posNote_ohne": "Not included (no position): {n}. ", "warnAuto": "Positions from the automatic detection are not yet reliable; for solid numbers choose “only set by hand” above.", "leg_ohnePos": "without position", "leg_fang": "Catch", "leg_koord": "{a} of {b} catches with coordinates", "tip_faenge": "Catches", "tip_gesamt": "Total weight", "tip_koord": "Coordinates", "tip_tiefe": "Depth", "tip_koeder": "Bait", "uhrFmt": "{h}:00–{h}:59", "th_pos": "Position", "th_koeder": "Bait", "th_haken": "Hook", "th_perlen": "Beads", "th_faenge": "Catches", "th_avg": "Avg. weight", "th_silber": "Silver ≈", "th_periode": "Period", "th_seit": "Since", "th_fisch": "Fish", "th_max": "Max", "th_zeit": "Time", "th_gewicht": "Weight", "th_tiefe": "Depth", "th_std": "Hr.", "th_wetter": "Weather", "th_ep": "XP", "k_keine": "No data.", "k_tiefe": "No depth values.", "sortTip": "Click to sort", "stecTip": "Show profile", "listeNote": "* Position from the automatic detection · ? Silver estimate is imprecise", "st_laden": "Loading data …", "st_demo1": "Sample data (randomly generated, not real catches).", "st_demo2": " Enter your database in config.js and your catches will appear.", "st_leer": "The database is still empty. Start the tool and catch a fish.", "st_fehler": "Data could not be loaded: ", "st_letzter": "last catch: ", "sb_waehlen": "Select a fish", "sb_keinFang": "No catch of this species yet.", "sb_wenig": "Only {n} – the trends are uncertain.", "avg": "avg.", "groesster": "largest", "sb_silberKg": "Silver per kg", "sb_grob": " (rough)", "sb_epKg": "XP per kg", "h_koord": "Best coordinates", "h_tiefe": "Best depths", "h_zeit": "Best times of day (in-game time)", "h_wetter": "Weather and wind", "h_koeder": "Best baits", "keineDaten": "no data yet", "zeitFmt": "{a}:00–{b}:00", "windFmt": "Wind {x}", "windRichtung": ", mostly from {r}", "wind1": "light (under 3 m/s)", "wind2": "moderate (3–5 m/s)", "wind3": "strong (over 5 m/s)", "bildFehlt": "No photo found for <b>{a}</b> (expected: folder <b>fische</b>, file <b>{f}.jpeg</b>); a drawing is shown instead.", "zeichnung": "Drawing of {a}", "pos1": "Pilker/jig", "pos2": "Lower dropper", "pos3": "Middle dropper", "pos4": "Upper dropper", "w_sonne": "sunny", "w_wolke": "cloudy", "w_wolke_sonne": "partly cloudy", "w_regen": "rain", "w_mond": "clear night", "w_wolke_mond": "cloudy night", "w_nebel": "fog", "w_gewitter": "thunderstorm", "w_schnee": "snow", "p_WHT": "white", "p_BLK": "black", "p_ORN": "orange", "p_FLU": "fluorescent green", "p_BLU": "blue", "p_GRN": "green", "p_RED": "red", "p_ROS": "pink", "p_YEL": "yellow", "u_kg": "kg", "u_g": "g", "u_m": "m"}, "ru": {"title": "OptiFish4 – Анализ уловов", "claim": "Анализ уловов", "von": "С", "bis": "По", "fisch": "Вид рыбы", "pos": "Позиция", "wert": "Показатель", "alleFaenge": "все уловы", "manuell": "только заданные вручную (F5–F8)", "gesetzt": "только с позицией", "mN": "Количество уловов", "mGew": "Ср. вес (г)", "mSilber": "Серебро за улов (≈)", "mEp": "Опыт за улов", "mName_n": "Уловы", "mName_gew": "Ср. вес (г)", "mName_silber": "Ср. серебро за улов", "mName_ep": "Ср. опыт за улов", "reset": "Сбросить", "alleFische": "все рыбы", "menu": "Вид", "a_karte": "Карта", "a_pos": "По позициям", "a_koeder": "Наживка по позициям", "a_montage": "Периоды оснастки", "a_heat": "Позиция × глубина", "a_arten": "Виды рыб", "a_liste": "Список уловов", "a_alle": "Всё подряд", "note_karte": "Места уловов в Норвежском море (координаты из игры) на морской карте с зонами глубин (темнее = мельче, светлее = глубже) и промерами в метрах. Наведите курсор на точку, чтобы увидеть улов. Колесо мыши — масштаб, перетаскивание с зажатой кнопкой — сдвиг, двойной щелчок — исходный вид.", "note_koeder": "Какая наживка с какими бусинами была на позиции (только уловы с записанной оснасткой).", "note_montage": "Период длится, пока вы не измените оснастку в игре.", "note_heat": "Количество уловов в ячейке; темнее = больше.", "note_arten": "Щёлкните по виду рыбы, чтобы слева показать её карточку.", "note_liste": "Щёлкните по заголовку столбца для сортировки. Показаны 300 последних уловов выборки.", "sec_tiefe": "По глубине (м)", "note_tiefe": "Уловы по глубине воды, цвет — по позиции.", "sec_zeit": "Время суток (игровое время)", "note_zeit": "Час игрового времени в момент улова.", "sec_wetter": "Погода", "footer1": "Анализ уловов для Russian Fishing 4", "footer2": "Собственный анализ самостоятельно записанных уловов. Неофициальный фанатский проект, не связан с разработчиками игры.", "kpi_n": "Уловы", "kpi_gew": "Общий вес", "kpi_silber": "Серебро (оценка)", "kpi_ep": "Очки опыта", "kpi_hand": "Позиций задано вручную", "posNote_wert": "Показатель: {m}. ", "posNote_ohne": "Не учтено (без позиции): {n}. ", "warnAuto": "Позиции, определённые автоматически, пока ненадёжны; для достоверных цифр выберите выше «только заданные вручную».", "leg_ohnePos": "без позиции", "leg_fang": "Улов", "leg_koord": "{a} из {b} уловов с координатами", "tip_faenge": "Уловы", "tip_gesamt": "Общий вес", "tip_koord": "Координаты", "tip_tiefe": "Глубина", "tip_koeder": "Наживка", "uhrFmt": "{h}:00–{h}:59", "th_pos": "Позиция", "th_koeder": "Наживка", "th_haken": "Крючок", "th_perlen": "Бусины", "th_faenge": "Уловы", "th_avg": "Ср. вес", "th_silber": "Серебро ≈", "th_periode": "Период", "th_seit": "С", "th_fisch": "Рыба", "th_max": "Макс.", "th_zeit": "Время", "th_gewicht": "Вес", "th_tiefe": "Глубина", "th_std": "Час", "th_wetter": "Погода", "th_ep": "Опыт", "k_keine": "Нет данных.", "k_tiefe": "Нет данных о глубине.", "sortTip": "Нажмите для сортировки", "stecTip": "Показать карточку", "listeNote": "* Позиция определена автоматически · ? Серебро оценено неточно", "st_laden": "Загрузка данных …", "st_demo1": "Пример данных (сгенерирован случайно, не настоящие уловы).", "st_demo2": " Укажите свою базу данных в config.js — тогда появятся ваши уловы.", "st_leer": "База данных пока пуста. Запустите программу и поймайте рыбу.", "st_fehler": "Не удалось загрузить данные: ", "st_letzter": "последний улов: ", "sb_waehlen": "Выберите рыбу", "sb_keinFang": "Этот вид ещё не пойман.", "sb_wenig": "Всего {n} — тенденции ненадёжны.", "avg": "ср.", "groesster": "крупнейшая", "sb_silberKg": "Серебро за кг", "sb_grob": " (приблизительно)", "sb_epKg": "Опыт за кг", "h_koord": "Лучшие координаты", "h_tiefe": "Лучшие глубины", "h_zeit": "Лучшее время суток (игровое время)", "h_wetter": "Погода и ветер", "h_koeder": "Лучшая наживка", "keineDaten": "данных пока нет", "zeitFmt": "{a}:00–{b}:00", "windFmt": "Ветер {x}", "windRichtung": ", чаще всего {r}", "wind1": "слабый (менее 3 м/с)", "wind2": "умеренный (3–5 м/с)", "wind3": "сильный (более 5 м/с)", "bildFehlt": "Фото для <b>{a}</b> не найдено (ожидается: папка <b>fische</b>, файл <b>{f}.jpeg</b>); показан рисунок.", "zeichnung": "Рисунок: {a}", "pos1": "Пилькер/джиг", "pos2": "Нижний поводок", "pos3": "Средний поводок", "pos4": "Верхний поводок", "w_sonne": "солнечно", "w_wolke": "облачно", "w_wolke_sonne": "переменная облачность", "w_regen": "дождь", "w_mond": "ясная ночь", "w_wolke_mond": "облачная ночь", "w_nebel": "туман", "w_gewitter": "гроза", "w_schnee": "снег", "p_WHT": "белый", "p_BLK": "чёрный", "p_ORN": "оранжевый", "p_FLU": "ярко-зелёный", "p_BLU": "синий", "p_GRN": "зелёный", "p_RED": "красный", "p_ROS": "розовый", "p_YEL": "жёлтый", "u_kg": "кг", "u_g": "г", "u_m": "м"}, "zh": {"title": "OptiFish4 – 渔获分析", "claim": "渔获分析", "von": "从", "bis": "到", "fisch": "鱼种", "pos": "位置", "wert": "指标", "alleFaenge": "全部渔获", "manuell": "仅手动设置 (F5–F8)", "gesetzt": "仅有位置的", "mN": "渔获数量", "mGew": "平均重量（克）", "mSilber": "每次渔获银币 (≈)", "mEp": "每次渔获经验", "mName_n": "渔获", "mName_gew": "平均重量（克）", "mName_silber": "每次渔获平均银币", "mName_ep": "每次渔获平均经验", "reset": "重置", "alleFische": "全部鱼类", "menu": "视图", "a_karte": "地图", "a_pos": "按位置", "a_koeder": "各位置饵料", "a_montage": "钓组时段", "a_heat": "位置 × 水深", "a_arten": "鱼种", "a_liste": "渔获列表", "a_alle": "全部依次显示", "note_karte": "挪威海的渔获地点（游戏坐标），显示在带有水深分区（颜色越深水越浅，颜色越浅水越深）和以米为单位的测深点的海图上。鼠标悬停在圆点上可查看该次渔获。滚轮缩放，按住鼠标拖动平移，双击恢复初始视图。", "note_koeder": "每个位置上挂的饵料及珠子（仅限已记录钓组的渔获）。", "note_montage": "一个时段持续到你在游戏中更换钓组为止。", "note_heat": "每格的渔获数量；颜色越深越多。", "note_arten": "点击鱼种，即可在左侧显示其档案。", "note_liste": "点击列标题可排序。显示所选范围内最新的 300 次渔获。", "sec_tiefe": "按水深（米）", "note_tiefe": "按水深统计的渔获，按位置着色。", "sec_zeit": "时段（游戏时间）", "note_zeit": "渔获时的游戏小时。", "sec_wetter": "天气", "footer1": "Russian Fishing 4 渔获分析", "footer2": "基于自行记录渔获的个人分析。非官方粉丝项目，与游戏开发商无关。", "kpi_n": "渔获次数", "kpi_gew": "总重量", "kpi_silber": "银币（估算）", "kpi_ep": "经验值", "kpi_hand": "手动设置的位置", "posNote_wert": "指标：{m}。", "posNote_ohne": "未计入（无位置）：{n}。", "warnAuto": "自动识别的位置尚不可靠；如需可靠的数据，请在上方选择“仅手动设置”。", "leg_ohnePos": "无位置", "leg_fang": "渔获", "leg_koord": "{b} 次渔获中有 {a} 次带坐标", "tip_faenge": "渔获", "tip_gesamt": "总重量", "tip_koord": "坐标", "tip_tiefe": "水深", "tip_koeder": "饵料", "uhrFmt": "{h}:00–{h}:59", "th_pos": "位置", "th_koeder": "饵料", "th_haken": "鱼钩", "th_perlen": "珠子", "th_faenge": "渔获", "th_avg": "平均重量", "th_silber": "银币 ≈", "th_periode": "时段", "th_seit": "起始", "th_fisch": "鱼", "th_max": "最大", "th_zeit": "时间", "th_gewicht": "重量", "th_tiefe": "水深", "th_std": "时", "th_wetter": "天气", "th_ep": "经验", "k_keine": "无数据。", "k_tiefe": "无水深数据。", "sortTip": "点击排序", "stecTip": "显示档案", "listeNote": "* 位置由自动识别得出 · ? 银币估算不精确", "st_laden": "正在加载数据 …", "st_demo1": "示例数据（随机生成，并非真实渔获）。", "st_demo2": " 在 config.js 中填写你的数据库，即可显示你的渔获。", "st_leer": "数据库仍为空。请启动工具并钓一条鱼。", "st_fehler": "无法加载数据：", "st_letzter": "最近一次渔获：", "sb_waehlen": "请选择鱼种", "sb_keinFang": "尚未钓到该鱼种。", "sb_wenig": "仅 {n}——趋势不可靠。", "avg": "平均", "groesster": "最大", "sb_silberKg": "每公斤银币", "sb_grob": "（粗略）", "sb_epKg": "每公斤经验", "h_koord": "最佳坐标", "h_tiefe": "最佳水深", "h_zeit": "最佳时段（游戏时间）", "h_wetter": "天气与风", "h_koeder": "最佳饵料", "keineDaten": "暂无数据", "zeitFmt": "{a}–{b} 点", "windFmt": "风力 {x}", "windRichtung": "，多为{r}风", "wind1": "弱（低于 3 米/秒）", "wind2": "中等（3–5 米/秒）", "wind3": "强（高于 5 米/秒）", "bildFehlt": "未找到 <b>{a}</b> 的照片（应放在文件夹 <b>fische</b>，文件名 <b>{f}.jpeg</b>）；现显示绘制的图像。", "zeichnung": "{a} 示意图", "pos1": "Pilker/Jig（铅头钩）", "pos2": "下部侧钩", "pos3": "中部侧钩", "pos4": "上部侧钩", "w_sonne": "晴", "w_wolke": "多云", "w_wolke_sonne": "多云转晴", "w_regen": "雨", "w_mond": "晴夜", "w_wolke_mond": "多云之夜", "w_nebel": "雾", "w_gewitter": "雷暴", "w_schnee": "雪", "p_WHT": "白色", "p_BLK": "黑色", "p_ORN": "橙色", "p_FLU": "荧光绿", "p_BLU": "蓝色", "p_GRN": "绿色", "p_RED": "红色", "p_ROS": "粉色", "p_YEL": "黄色", "u_kg": "公斤", "u_g": "克", "u_m": "米"}};
+const PLURAL={"de": {"fang": ["Fang", "Fänge", "Fänge", "Fänge"], "fisch": ["Fisch", "Fische", "Fische", "Fische"]}, "en": {"fang": ["catch", "catches", "catches", "catches"], "fisch": ["fish", "fish", "fish", "fish"]}, "ru": {"fang": ["улов", "улова", "уловов", "улова"], "fisch": ["рыба", "рыбы", "рыб", "рыбы"]}, "zh": {"fang": ["次渔获", "次渔获", "次渔获", "次渔获"], "fisch": ["条鱼", "条鱼", "条鱼", "条鱼"]}};
+const FNAMEN={"Wittling": ["Whiting", "Мерланг", "牙鳕"], "Blauer Wittling": ["Blue whiting", "Путассу", "蓝鳕"], "Köhler": ["Saithe (coalfish)", "Сайда", "绿青鳕"], "Steinköhler": ["Pollack", "Поллак", "波拉克鳕"], "Schellfisch": ["Haddock", "Пикша", "黑线鳕"], "Atlantischer Kabeljau": ["Atlantic cod", "Атлантическая треска", "大西洋鳕"], "Europäischer Seehecht": ["European hake", "Европейский хек", "欧洲无须鳕"], "Lumb": ["Tusk (lumb)", "Лумб (брюсме)", "鲁姆鱼"], "Makrele": ["Atlantic mackerel", "Атлантическая скумбрия", "大西洋鲭"], "Makrelenhecht": ["Atlantic saury", "Атлантическая сайра", "大西洋竹刀鱼"], "Atlantischer Hering": ["Atlantic herring", "Атлантическая сельдь", "大西洋鲱"], "Europäische Sardine": ["European pilchard (sardine)", "Европейская сардина", "欧洲沙丁鱼"], "Kleiner Rotbarsch": ["Lesser redfish", "Малый морской окунь", "小红鱼"], "Tiefenrotbarsch": ["Deepwater redfish", "Глубоководный морской окунь", "深水红鱼"], "Seeskorpion": ["Shorthorn sculpin", "Керчак (морской скорпион)", "短角床杜父鱼"], "Aalmutter": ["Eelpout", "Бельдюга", "绵鳚"], "Gestreifter Seewolf": ["Atlantic wolffish", "Полосатая зубатка", "大西洋狼鱼"], "Gefleckter Seewolf": ["Spotted wolffish", "Пятнистая зубатка", "斑狼鱼"], "Dornhai": ["Spiny dogfish", "Колючая акула (катран)", "角鲨"], "Seehase": ["Lumpfish", "Пинагор", "圆鳍鱼"], "Gemeiner Kalmar": ["Common squid", "Обыкновенный кальмар", "普通枪乌贼"], "Scholle": ["European plaice", "Морская камбала", "欧洲黄盖鲽"], "Doggerscharbe": ["Long rough dab", "Морская камбала-ёрш", "拟庸鲽（多格鲽）"], "Steinbutt": ["Turbot", "Тюрбо (калкан)", "大菱鲆"], "Heilbutt": ["Atlantic halibut", "Палтус", "大西洋庸鲽"], "Schwertfisch": ["Swordfish", "Меч-рыба", "剑鱼"], "Gotteslachs": ["Opah", "Опах (рыба-луна)", "月鱼"], "Kliesche": ["Common dab", "Лиманда", "普通鲽"], "Heringshai": ["Porbeagle", "Сельдевая акула", "鼠鲨"], "Adlerfisch": ["Meagre", "Мейгр", "美首石首鱼"], "Arktischer Rochen": ["Arctic skate", "Арктический скат", "北极鳐"], "Auster": ["Oyster", "Устрица", "牡蛎"], "Blauer Seewolf": ["Northern wolffish", "Синяя зубатка", "蓝狼鱼"], "Blauflossen-Thunfisch": ["Atlantic bluefin tuna", "Синеперый тунец", "大西洋蓝鳍金枪鱼"], "Blauleng": ["Blue ling", "Синяя молва", "蓝长鳕"], "Conger": ["Conger eel", "Морской угорь (конгер)", "康吉鳗"], "Esmarks Aalmutter": ["Esmark's eelpout", "Бельдюга Эсмарка", "埃氏绵鳚"], "Fußballfisch": ["Football fish", "Рыба-футбольный мяч", "足球鱼"], "Gemeine Miesmuschel": ["Blue mussel", "Съедобная мидия", "紫贻贝"], "Gewöhnlicher Leng": ["Common ling", "Обыкновенная молва", "长鳕"], "Grenadierfisch": ["Roundnose grenadier", "Круглоносый макрурус", "圆吻突吻鳕"], "Grönlandhai": ["Greenland shark", "Гренландская акула", "格陵兰鲨"], "Isländische Kammmuschel": ["Iceland scallop", "Исландский гребешок", "冰岛扇贝"], "Königskrabbe": ["Red king crab", "Камчатский краб", "帝王蟹"], "Kragenhai": ["Frilled shark", "Плащеносная акула", "皱鳃鲨"], "Langohr-Aalmutter": ["Longear eelpout", "Длинноухая бельдюга", "长耳绵鳚"], "Riesenhai": ["Basking shark", "Гигантская акула", "姥鲨"], "Rotbarsch": ["Golden redfish", "Золотистый морской окунь", "金红鱼"], "Schwarzer Degenfisch": ["Black scabbardfish", "Чёрный волосохвост", "黑带鱼"], "Schwarzer Heilbutt": ["Greenland halibut", "Чёрный палтус", "格陵兰庸鲽"], "Schwarzfisch": ["Blackfish", "Чёрная рыба", "黑鱼"], "Seekatze": ["Rabbit fish", "Химера", "银鲛"], "Seeteufel": ["Monkfish (angler)", "Морской чёрт", "鮟鱇"], "Sternrochen": ["Starry ray", "Звёздчатый скат", "星鳐"], "Taschenkrebs": ["Edible crab", "Съедобный краб", "黄道蟹"], "Wrackbarsch": ["Wreckfish", "Полиприон", "沉船鲈"]}; // Fischname: [en, ru, zh]; Schlüssel = deutscher Name (= Dateiname des Fotos)
+const FTEXT={"Wittling": ["Cod relative without a chin barbel, dark spot at the base of the pectoral fin, three dorsal and two anal fins.", "Рыба семейства тресковых без подбородочного уса, тёмное пятно у основания грудного плавника, три спинных и два анальных плавника.", "鳕科鱼类，下颌无须，胸鳍基部有深色斑点，有三个背鳍和两个臀鳍。"], "Blauer Wittling": ["Slim, blue-green back, very large eyes, deeply forked tail fin.", "Стройная, сине-зелёная спина, очень крупные глаза, глубоко вырезанный хвостовой плавник.", "体形纤细，背部蓝绿色，眼睛很大，尾鳍深叉形。"], "Köhler": ["Dark olive-green back, straight pale lateral line, barely any chin barbel, curved tail fin.", "Тёмно-оливковая спина, прямая светлая боковая линия, подбородочный ус почти не развит, слегка вырезанный хвостовой плавник.", "背部深橄榄绿色，侧线平直且颜色较浅，下颌须几乎不可见，尾鳍呈弧形。"], "Steinköhler": ["Lower jaw projects, arched lateral line, golden-brown back.", "Нижняя челюсть выдаётся вперёд, боковая линия дугообразная, спина золотисто-коричневая.", "下颌突出，侧线呈弧形，背部金褐色。"], "Schellfisch": ["Black lateral line, dark “thumbprint” above the pectoral fin, tall first dorsal fin.", "Чёрная боковая линия, тёмное пятно-«отпечаток пальца» над грудным плавником, высокий первый спинной плавник.", "侧线为黑色，胸鳍上方有深色“拇指印”斑，第一背鳍高大。"], "Atlantischer Kabeljau": ["Spotted, large chin barbel, pale arched lateral line, almost straight tail fin.", "Пятнистая окраска, крупный подбородочный ус, светлая дугообразная боковая линия, почти прямой хвостовой плавник.", "体表有斑点，下颌须较大，侧线浅色且呈弧形，尾鳍几乎平直。"], "Europäischer Seehecht": ["Slim, silver-grey, large mouth with strong teeth, long second dorsal fin.", "Стройный, серебристо-серый, большая пасть с крепкими зубами, длинный второй спинной плавник.", "体形纤细，银灰色，口大且牙齿强健，第二背鳍很长。"], "Lumb": ["Reddish brown, one long dorsal and anal fin, round tail fin, all fins edged in white.", "Красновато-коричневый, один длинный спинной и анальный плавник, округлый хвостовой плавник, все плавники с белой каймой.", "红褐色，背鳍和臀鳍各一条且很长，尾鳍呈圆形，所有鳍均有白边。"], "Makrele": ["Blue-green back with dark wavy lines, silvery belly, two separate dorsal fins, finlets in front of the tail.", "Сине-зелёная спина с тёмными волнистыми линиями, серебристое брюхо, два раздельных спинных плавника, дополнительные плавнички перед хвостом.", "背部蓝绿色，带深色波纹，腹部银白色，两个背鳍分离，尾前有小鳍。"], "Makrelenhecht": ["Very slender, lower jaw extended into a beak, dorsal and anal fins far back, finlets.", "Очень тонкая, нижняя челюсть вытянута в клюв, спинной и анальный плавники сильно сдвинуты назад, есть дополнительные плавнички.", "体形非常细长，下颌延长成喙状，背鳍和臀鳍位置靠后，有小鳍。"], "Atlantischer Hering": ["Blue-green back, silver flanks, one dorsal fin, no lateral line, forked tail.", "Сине-зелёная спина, серебристые бока, один спинной плавник, боковой линии нет, хвостовой плавник вильчатый.", "背部蓝绿色，体侧银白色，只有一个背鳍，无侧线，尾鳍分叉。"], "Europäische Sardine": ["Round and slender, row of dark spots along the flank, golden gill cover.", "Округлая и стройная, вдоль бока ряд тёмных пятен, золотистая жаберная крышка.", "体形圆而修长，体侧有一排深色斑点，鳃盖呈金色。"], "Kleiner Rotbarsch": ["Bright red to orange, large eyes, spiny dorsal fin, dark patches below the dorsal fin.", "Ярко-красный до оранжевого, крупные глаза, колючий спинной плавник, тёмные пятна под спинным плавником.", "鲜红至橙色，眼睛大，背鳍带刺，背鳍下方有深色斑块。"], "Tiefenrotbarsch": ["Deep-sea form, darker red, very large eyes, powerful head, spiny dorsal fin.", "Глубоководная форма, более тёмный красный цвет, очень крупные глаза, мощная голова, колючий спинной плавник.", "深海类型，红色较深，眼睛非常大，头部粗壮，背鳍带刺。"], "Seeskorpion": ["Huge head with spines on the gill cover, wide mouth, large pectoral fins, marbled.", "Огромная голова с шипами на жаберной крышке, широкий рот, крупные грудные плавники, мраморная окраска.", "头部巨大，鳃盖上有棘刺，口宽，胸鳍大，体表呈大理石花纹。"], "Aalmutter": ["Eel-like and elongated, dorsal, tail and anal fins merge, thick lips.", "Угревидная вытянутая форма, спинной, хвостовой и анальный плавники сливаются, толстые губы.", "体形细长似鳗，背鳍、尾鳍和臀鳍连成一体，嘴唇厚。"], "Gestreifter Seewolf": ["Powerful head with strong teeth, dark cross bands, long dorsal fin.", "Мощная голова с крепкими зубами, тёмные поперечные полосы, длинный спинной плавник.", "头部粗壮，牙齿强健，有深色横纹，背鳍很长。"], "Gefleckter Seewolf": ["Like the striped wolffish, but irregular dark spots instead of cross bands.", "Похожа на полосатую зубатку, но вместо поперечных полос — неправильные тёмные пятна.", "与条纹狼鱼相似，但体表是不规则的深色斑点而非横纹。"], "Dornhai": ["Slate grey with white spots, two dorsal fins each with a spine, white belly.", "Серо-стальная с белыми пятнышками, два спинных плавника, у каждого по шипу, белое брюхо.", "青灰色，带白色斑点，两个背鳍各有一根棘，腹部白色。"], "Seehase": ["Rounded with rows of bumps, sucker disc on the belly, blue-green skin.", "Округлое тело с рядами бугорков, на брюхе присасывательный диск, сине-зелёная кожа.", "身体浑圆，有成排的疣突，腹部有吸盘，皮肤蓝绿色。"], "Gemeiner Kalmar": ["Slender mantle with diamond-shaped fin edge, eight arms and two long tentacles.", "Стройная мантия с ромбовидным плавниковым краем, восемь рук и два длинных щупальца.", "外套膜修长，鳍缘呈菱形，有八条腕和两条长触腕。"], "Scholle": ["Right-eyed flatfish, bright orange spots, bony ridge behind the eyes.", "Камбала с глазами на правой стороне, яркие оранжевые пятна, костный гребень позади глаз.", "右侧眼比目鱼，带鲜橙色斑点，眼后有骨质隆起。"], "Doggerscharbe": ["Oval, right-eyed flatfish, brownish, large mouth, rough scales.", "Овальная камбала с глазами на правой стороне, коричневатая, большой рот, шероховатая чешуя.", "椭圆形右侧眼比目鱼，褐色，口大，鳞片粗糙。"], "Steinbutt": ["Almost circular, left-eyed flatfish with bony tubercles, sand-brown with spots.", "Почти круглая камбала с глазами на левой стороне, с костными бугорками, песочно-коричневая с пятнами.", "近圆形左侧眼比目鱼，体表有骨质结节，沙褐色并带斑点。"], "Heilbutt": ["Elongated, right-eyed flatfish, dark olive green, large mouth, huge.", "Вытянутая камбала с глазами на правой стороне, тёмно-оливковая, большой рот, огромные размеры.", "体形细长的右侧眼比目鱼，深橄榄绿色，口大，体型巨大。"], "Schwertfisch": ["Long, flat sword, tall sickle-shaped dorsal fin, crescent tail, no pelvic fins.", "Длинный плоский меч, высокий серповидный спинной плавник, полулунный хвост, брюшных плавников нет.", "有长而扁平的剑状吻，背鳍高大呈镰刀形，尾鳍呈新月形，无腹鳍。"], "Gotteslachs": ["Disc-shaped, blue-grey with white spots, bright red fins and lips.", "Дисковидное тело, сине-серое с белыми пятнами, ярко-красные плавники и губы.", "圆盘形，蓝灰色带白斑，鳍和嘴唇鲜红。"], "Kliesche": ["Small oval, right-eyed flatfish, sand-brown, rough scales, strongly curved lateral line.", "Небольшая овальная камбала с глазами на правой стороне, песочно-коричневая, шероховатая чешуя, сильно изогнутая боковая линия.", "小型椭圆形右侧眼比目鱼，沙褐色，鳞片粗糙，侧线弯曲明显。"], "Heringshai": ["Stocky shark, blue-grey back, white belly, pointed snout, keel on the tail stock.", "Коренастая акула, сине-серая спина, белое брюхо, заострённая морда, киль на хвостовом стебле.", "体形粗壮的鲨鱼，背部蓝灰色，腹部白色，吻尖，尾柄上有隆起脊。"], "Adlerfisch": ["Powerful, silvery-bronze coastal predator with a long dorsal fin and yellow-orange inside of the mouth.", "Мощный серебристо-бронзовый прибрежный хищник с длинным спинным плавником и жёлто-оранжевой внутренней стороной пасти.", "体格强壮的银铜色近岸掠食鱼，背鳍很长，口腔内部呈黄橙色。"], "Arktischer Rochen": ["Diamond-shaped, dark brown skate with strong thorns on the back and tail.", "Ромбовидный тёмно-коричневый скат с крепкими шипами на спине и хвосте.", "菱形的深褐色鳐鱼，背部和尾部有粗壮的棘刺。"], "Auster": ["Rough, layered, grey-brown shell with a whitish inside.", "Шероховатая, слоистая серо-коричневая раковина с белесой внутренней стороной.", "外壳粗糙、层层叠叠，呈灰褐色，内侧偏白。"], "Blauer Seewolf": ["Blue-grey, barely marked wolffish with a powerful head and strong teeth.", "Сине-серая зубатка почти без рисунка, мощная голова и крепкие зубы.", "蓝灰色、几乎没有花纹的狼鱼，头部粗壮，牙齿强健。"], "Blauflossen-Thunfisch": ["Torpedo-shaped, dark blue back, silver belly, yellow finlets, crescent tail.", "Торпедообразное тело, тёмно-синяя спина, серебристое брюхо, жёлтые дополнительные плавнички, полулунный хвост.", "鱼雷形，背部深蓝色，腹部银白色，小鳍黄色，尾鳍呈新月形。"], "Blauleng": ["Elongated cod relative, grey-brown with a pale belly, small chin barbel, two dorsal fins.", "Вытянутая рыба из тресковых, серо-коричневая со светлым брюхом, небольшой подбородочный ус, два спинных плавника.", "体形细长的鳕科鱼类，灰褐色，腹部浅色，下颌须小，有两个背鳍。"], "Conger": ["Snake-like, grey-brown, no pelvic fins, large head with a strong mouth.", "Змеевидное тело, серо-коричневое, брюшных плавников нет, крупная голова с мощной пастью.", "蛇形身体，灰褐色，无腹鳍，头大，口部有力。"], "Esmarks Aalmutter": ["Long, eel-like eelpout, pale with dark cross bands.", "Длинная угревидная бельдюга, светлая с тёмными поперечными полосами.", "细长似鳗的绵鳚，体色浅，带深色横纹。"], "Fußballfisch": ["Round, black-brown deep-sea anglerfish with a luminous lure on the forehead and large teeth.", "Круглый чёрно-коричневый глубоководный удильщик со светящейся приманкой на лбу и крупными зубами.", "圆球形的黑褐色深海鮟鱇，额头有发光诱饵，牙齿很大。"], "Gemeine Miesmuschel": ["Elongated, wedge-shaped, blue-black shell.", "Удлинённая клиновидная сине-чёрная раковина.", "细长楔形的蓝黑色贝壳。"], "Gewöhnlicher Leng": ["Very long and slender, olive-brown with a pale belly, chin barbel, pale fin edges.", "Очень длинная и стройная, оливково-коричневая со светлым брюхом, подбородочный ус, светлая кайма плавников.", "体形极长而纤细，橄榄褐色，腹部浅色，有下颌须，鳍缘浅色。"], "Grenadierfisch": ["Large head with large eyes, long tapering thin tail without a tail fin.", "Крупная голова с большими глазами, длинный тонкий суживающийся хвост без хвостового плавника.", "头大眼大，尾部细长逐渐变细，无尾鳍。"], "Grönlandhai": ["Plump grey-brown shark with a short, round snout, small eyes and small dorsal fins.", "Грузная серо-коричневая акула с короткой округлой мордой, маленькими глазами и небольшими спинными плавниками.", "身体粗胖的灰褐色鲨鱼，吻短而圆，眼睛小，背鳍小。"], "Isländische Kammmuschel": ["Fan-shaped, ribbed shell, pink-orange to reddish brown.", "Веерообразная ребристая раковина, от розово-оранжевой до красновато-коричневой.", "扇形带肋纹的贝壳，粉橙色至红褐色。"], "Königskrabbe": ["Red-orange, spiny carapace, powerful claws, long walking legs.", "Красно-оранжевый колючий панцирь, мощные клешни, длинные ходильные ноги.", "红橙色带刺的甲壳，螯足强壮，步足很长。"], "Kragenhai": ["Eel-shaped brown shark with six gill slits, frilled gill covers like a collar.", "Угревидная коричневая акула с шестью жаберными щелями, бахромчатые жаберные крышки похожи на воротник.", "鳗形的褐色鲨鱼，有六对鳃裂，边缘呈褶边状，像衣领一样。"], "Langohr-Aalmutter": ["Slender eelpout with long dorsal and anal fins and conspicuously long pectoral fins.", "Стройная бельдюга с длинными спинным и анальным плавниками и заметно длинными грудными плавниками.", "体形纤细的绵鳚，背鳍和臀鳍很长，胸鳍特别长。"], "Riesenhai": ["Huge grey-brown shark with a wide-open mouth and very long gill slits.", "Огромная серо-коричневая акула с широко раскрытой пастью и очень длинными жаберными щелями.", "体型巨大的灰褐色鲨鱼，嘴巴张得很大，鳃裂极长。"], "Rotbarsch": ["Bright orange-red, large eyes, spiny dorsal fin, powerful head.", "Ярко-оранжево-красный, крупные глаза, колючий спинной плавник, мощная голова.", "鲜橙红色，眼睛大，背鳍带刺，头部粗壮。"], "Schwarzer Degenfisch": ["Extremely elongated, black-silvery, large eyes, large mouth with fangs.", "Крайне вытянутое тело, чёрно-серебристое, большие глаза, большая пасть с клыками.", "身体极为细长，黑银色，眼大，口大且有獠牙。"], "Schwarzer Heilbutt": ["Elongated, dark brown flatfish, both sides dark, eyes at the edge of the upper side.", "Вытянутая тёмно-коричневая камбала, обе стороны тёмные, глаза у края верхней стороны.", "体形细长的深褐色比目鱼，两面均为深色，眼睛位于上侧边缘。"], "Schwarzfisch": ["Elongated, dark brown to black fish with one long dorsal fin.", "Вытянутая рыба от тёмно-коричневого до чёрного цвета с одним длинным спинным плавником.", "体形细长的深褐至黑色鱼类，有一条长背鳍。"], "Seekatze": ["Silvery brown, large head, large eyes, dorsal spine, long drawn-out rat tail.", "Серебристо-коричневая, крупная голова, большие глаза, шип на спине, длинный вытянутый крысиный хвост.", "银褐色，头大眼大，背部有棘，尾部细长如鼠尾。"], "Seeteufel": ["Huge flat head with an enormous mouth full of teeth, lure on the forehead, brown marbled.", "Огромная плоская голова с гигантской зубастой пастью, приманка на лбу, коричневая мраморная окраска.", "头部巨大扁平，口大且满是牙齿，额上有诱饵，褐色带大理石花纹。"], "Sternrochen": ["Diamond-shaped dark skate with star-shaped thorn bases on the back and tail.", "Ромбовидный тёмный скат со звёздчатыми основаниями шипов на спине и хвосте.", "菱形的深色鳐鱼，背部和尾部的棘刺基部呈星形。"], "Taschenkrebs": ["Red-brown, wide carapace with a wavy edge, large claws with black tips.", "Красновато-коричневый широкий панцирь с волнистым краем, крупные клешни с чёрными кончиками.", "红褐色的宽甲壳，边缘呈波浪形，大螯的尖端为黑色。"], "Wrackbarsch": ["Powerful grey-brown perch with a rough head, bony ridges on the gill cover and spines.", "Мощный серо-коричневый окунь с шероховатой головой, костными гребнями на жаберной крышке и шипами.", "体格强壮的灰褐色鲈鱼，头部粗糙，鳃盖上有骨棱和棘刺。"]}; // Steckbrief-Beschreibung: [en, ru, zh]
+
+/* ---------- Sprache (DE / EN / RU / ZH) ---------- */
+const LOCALES={de:"de-DE",en:"en-GB",ru:"ru-RU",zh:"zh-CN"};
+const SPRACHEN=[["de","DE","Deutsch"],["en","EN","English"],["ru","RU","Русский"],["zh","中文","中文"]];
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if(SPRACHEN.some(x=>x[0]===q))return q;
+  const g=localStorage.getItem("optifish4_lang");if(SPRACHEN.some(x=>x[0]===g))return g}catch(_){}
+  const n=(navigator.language||"de").slice(0,2).toLowerCase();return SPRACHEN.some(x=>x[0]===n)?n:"en"})();
+const LI={en:0,ru:1,zh:2};
+const t=(k,p)=>{let s=(I18N[LANG]&&I18N[LANG][k])??I18N.de[k]??k;if(p)for(const a in p)s=s.split("{"+a+"}").join(p[a]);return s};
+const LOC=()=>LOCALES[LANG];
+const plur=(n,k)=>{const f=PLURAL[LANG][k],c=new Intl.PluralRules(LOCALES[LANG]).select(n);return f[["one","few","many","other"].indexOf(c)]??f[3]};
+const nz=(n,k)=>LANG==="zh"?n+plur(n,k):n+" "+plur(n,k);     // "3 Fänge" / "3 улова" / "3次渔获"
+const fn=a=>LANG==="de"?a:((FNAMEN[a]||[])[LI[LANG]]||a);        // Fischname in der gewählten Sprache
+const ftxt=a=>{const d=(FISCHE[a]||{}).txt||"";return LANG==="de"?d:((FTEXT[a]||[])[LI[LANG]]||d)};
+const WALIAS={sonne:"sonne",sonnig:"sonne",wolke:"wolke","bewölkt":"wolke",wolke_sonne:"wolke_sonne",wechselhaft:"wolke_sonne",regen:"regen",mond:"mond","klare nacht":"mond",wolke_mond:"wolke_mond",nebel:"nebel",gewitter:"gewitter",schnee:"schnee"};
+const wn=v=>{const k=WALIAS[String(v??"").toLowerCase()];return k?t("w_"+k):(v??"")};
+const RICHT={de:{},en:{O:"E",E:"E"},ru:{N:"С",O:"В",E:"В",S:"Ю",W:"З"},zh:{N:"北",O:"东",E:"东",S:"南",W:"西"}};
+const richtName=c=>{const m=RICHT[LANG]||{};const a=[...String(c)].map(x=>m[x]||x);return(LANG==="zh"?a.reverse():a).join("")};
 const POS=[1,2,3,4], POSFARBE={1:"var(--s1)",2:"var(--s2)",3:"var(--s3)",4:"var(--s4)",0:"var(--tx2)"};
-const POSNAME0={1:"Pilker/Jig",2:"Unterer Beifänger",3:"Mittlerer Beifänger",4:"Oberer Beifänger"};
+const POSNAME0={get 1(){return t("pos1")},get 2(){return t("pos2")},get 3(){return t("pos3")},get 4(){return t("pos4")}};
 const POSNAME={...POSNAME0};
 /* Köder-Namen: Die Farbnummer am Ende (z. B. "- 08") ist wichtig und wird einheitlich geschrieben,
    weil die Texterkennung mal "-03", mal "- 03" liefert. */
@@ -158,9 +183,10 @@ function hakenFuer(x){
   const m=MONTAGEN[(x.geraet||"")+"|"+x.montage],d=m&&m.daten,pos=d&&d.positionen&&d.positionen[String(x.position)];
   return(pos&&pos.haken)||"";
 }
+const PT=(k,d)=>I18N[LANG][k]||d;
 function perlenHtml(l){
   return l.length?l.map(t=>{const c=perlenCode(t),f=PERLENFARBE[c];
-    return f?`<span class="perle" style="background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.9) 0,${f[2]} 13%,${f[0]} 46%,${f[3]} 100%)" title="${esc(t)} (${f[1]})"></span>`:`<span class="perle u" title="${esc(t)}"></span>`}).join(""):"–";
+    return f?`<span class="perle" style="background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.9) 0,${f[2]} 13%,${f[0]} 46%,${f[3]} 100%)" title="${esc(t)} (${esc(PT("p_"+c,f[1]))})"></span>`:`<span class="perle u" title="${esc(t)}"></span>`}).join(""):"–";
 }
 /* Beschriftung je Position aus den echten Ködern der Auswahl (mit Farbnummer); ohne Montagedaten die Grundnamen.
    POSNAME = lang (Legende, Tabellen), POSKURZ = kurz für die Achsen der Diagramme. */
@@ -173,8 +199,8 @@ function posLabels(L){
 let ALLE=[], MONTAGEN={}, SORT={k:"zeit",r:-1};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=(x,d=0)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
-const kg=g=>g==null?"–":(g>=1000?fmt(g/1000,2)+" kg":fmt(g,0)+" g");
+const fmt=(x,d=0)=>x==null||isNaN(x)?"–":Number(x).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d});
+const kg=g=>g==null?"–":(g>=1000?fmt(g/1000,2)+" "+t("u_kg"):fmt(g,0)+" "+t("u_g"));
 const tip=$("tip");
 function tipShow(e,html){tip.innerHTML=html;tip.style.display="block";const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+12,innerWidth-w-8)+"px";tip.style.top=(e.clientY+14)+"px"}
 function tipHide(){tip.style.display="none"}
@@ -274,7 +300,7 @@ const FOTODEFS=id=>`<filter id="${id}n" x="0" y="0" width="100%" height="100%"><
 <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
 function fischSvg(name){
   const s=FISCHE[name]||FISCHSTD,id="g"+(++_fid),cy=54,W=220,Hh=110;
-  const kopf=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Zeichnung ${esc(name)}">`;
+  const kopf=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${t("zeichnung",{a:esc(fn(name))})}">`;
   const dunkel="rgba(0,0,0,.45)";
   const grad=(c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".36" stop-color="${c1}"/><stop offset=".64" stop-color="${c2}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
   if(s.typ==="platt"){
@@ -385,7 +411,7 @@ function fischSvg(name){
 const BILDENDUNGEN=["jpeg","jpg","png","webp","JPG","JPEG","PNG"],BILDORTE=["fische/",""],BILDFEHLT=new Set();let BILDOK=0;
 const bildPfad=(art,i)=>BILDORTE[Math.floor(i/BILDENDUNGEN.length)]+encodeURIComponent(art)+"."+BILDENDUNGEN[i%BILDENDUNGEN.length];
 function fischBild(art){
-  return`<img class="fotofisch" src="${bildPfad(art,0)}" alt="${esc(art)}" data-art="${esc(art)}" data-i="0" onload="BILDOK++;bildStatus()" onerror="fischFehlt(this)">`;
+  return`<img class="fotofisch" src="${bildPfad(art,0)}" alt="${esc(fn(art))}" data-art="${esc(art)}" data-i="0" onload="BILDOK++;bildStatus()" onerror="fischFehlt(this)">`;
 }
 function fischFehlt(img){
   const i=+img.dataset.i+1,art=img.dataset.art;
@@ -397,13 +423,12 @@ function bildStatus(){
   const e=$("sbStatus");if(!e)return;
   if(!BILDFEHLT.size){e.textContent="";return}
   const art=[...BILDFEHLT][0];
-  e.innerHTML=`Kein Foto für <b>${esc(art)}</b> gefunden (erwartet: Ordner <b>fische</b>, Datei <b>${esc(art)}.jpeg</b>); es wird eine Zeichnung gezeigt.`;
+  e.innerHTML=t("bildFehlt",{a:esc(fn(art)),f:esc(art)});
 }
 
-const WETTER={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
 const median=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 function windInfo(w){const m=/^\s*([A-Z]{1,3})\s+([\d.,]+)\s*m\/s/.exec(w||"");if(!m)return null;const v=parseFloat(m[2].replace(",","."));
-  return{richtung:m[1],stufe:v<3?"schwach (unter 3 m/s)":v<=5?"mäßig (3–5 m/s)":"stark (über 5 m/s)"}}
+  return{richtung:m[1],stufe:v<3?1:v<=5?2:3}}
 /* beste Ausprägungen: Anteil der Art an allen Fängen mit dieser Ausprägung, mit Glättung gegen Zufallstreffer bei wenigen Fängen */
 /* Häufigste Werte nur nach absoluter Zahl der gefangenen Fische dieser Art (ohne Vergleich mit anderen Arten). */
 function haeufigste(art,alle,key,k=5){
@@ -423,9 +448,9 @@ function steckbriefe(){
   const el=$("steckbrief");if(!el)return;
   BILDFEHLT.clear();BILDOK=0;
   const art=$("fFisch").value;
-  if(!art){el.innerHTML='<div class="leer">Fisch auswählen</div>';$("sbStatus").textContent="";return}
+  if(!art){el.innerHTML=`<div class="leer">${t("sb_waehlen")}</div>`;$("sbStatus").textContent="";return}
   const L=ALLE.filter(x=>x.fisch===art);
-  const pct=r=>`${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)`;
+  const pct=r=>`${nz(r.c,"fisch")} (${fmt(r.c/r.n*100,0)} %)`;
   const kgp=L.filter(x=>x.gewicht_g>0&&x.silber!=null).map(x=>x.silber/(x.gewicht_g/1000));
   const ekp=L.filter(x=>x.gewicht_g>0&&x.ep>0).map(x=>x.ep/(x.gewicht_g/1000));
   const gw=L.map(x=>x.gewicht_g).filter(v=>v>0);
@@ -434,17 +459,17 @@ function steckbriefe(){
         st=haeufigste(art,ALLE,x=>x.stunde!=null?+x.stunde:null,3),we=haeufigste(art,ALLE,x=>x.wetter,1),
         wi=haeufigste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=haeufigste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
   const kd=haeufigste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5);
-  const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
-  const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
-  const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
-  el.innerHTML=`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
-    <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
-    <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>Silber je kg${ungenau?" (grob)":""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>EP je kg</span></div></div>
-    <h4>Beste Koordinaten</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
-    <h4>Beste Tiefen</h4>${zl(ti,r=>`${r.v} m`)}
-    <h4>Beste Uhrzeiten (Spielzeit)</h4>${zl(st,r=>`${String(r.v).padStart(2,"0")}–${String((r.v+1)%24).padStart(2,"0")} Uhr`)}
-    <h4>Wetter und Wind</h4><div class="sbwet">${we[0]?esc(WETTER[we[0].v]||we[0].v):"–"} · Wind ${nm}</div>
-    <h4>Beste Köder</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${r.c} Fisch${r.c==1?"":"e"} (${fmt(r.c/r.n*100,0)} %)</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>'}
+  const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:`<div class="mut">${t("keineDaten")}</div>`;
+  const wenig=!L.length?`<div class="warn sbw">${t("sb_keinFang")}</div>`:L.length<10?`<div class="warn sbw">${t("sb_wenig",{n:nz(L.length,"fang")})}</div>`:"";
+  const nm=wi[0]?`${t("wind"+wi[0].v)}${wr[0]?t("windRichtung",{r:esc(richtName(wr[0].v))}):""}`:"–";
+  el.innerHTML=`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(fn(art))}</h3>
+    <div class="sbtxt">${esc(ftxt(art))}</div><div class="sbmeta">${nz(L.length,"fang")} · ${t("avg")} ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · ${t("groesster")} ${kg(Math.max(...gw))}`:""}</div>${wenig}
+    <div class="sbzahlen"><div><b>${kgp.length?"≈ "+fmt(median(kgp),0):"–"}</b><span>${t("sb_silberKg")}${ungenau?t("sb_grob"):""}</span></div><div><b>${ekp.length?fmt(median(ekp),0):"–"}</b><span>${t("sb_epKg")}</span></div></div>
+    <h4>${t("h_koord")}</h4>${zl(co,r=>{const[a,b]=r.v.split("|").map(Number);return`x ${a}–${a+49} · y ${b}–${b+49}`})}
+    <h4>${t("h_tiefe")}</h4>${zl(ti,r=>`${r.v} ${t("u_m")}`)}
+    <h4>${t("h_zeit")}</h4>${zl(st,r=>t("zeitFmt",{a:String(r.v).padStart(2,"0"),b:String((r.v+1)%24).padStart(2,"0")}))}
+    <h4>${t("h_wetter")}</h4><div class="sbwet">${we[0]?esc(wn(we[0].v)):"–"} · ${t("windFmt",{x:nm})}</div>
+    <h4>${t("h_koeder")}</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${pct(r)}</span></li>`).join("")}</ol>`:`<div class="mut">${t("keineDaten")}</div>`}
   </div></article>`;
   bildStatus();
 }
@@ -460,29 +485,53 @@ function ansichtSetzen(k){
   document.querySelector(".mitte .grid").classList.toggle("einzeln",k!=="alle");
 }
 function menueBauen(){
-  $("menue").innerHTML="<h2>Darstellung</h2>"+ANSICHTEN.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join("");
+  $("menue").innerHTML=`<h2>${t("menu")}</h2>`+ANSICHTEN.map(([k])=>`<button data-k="${k}">${t("a_"+k)}</button>`).join("");
   $("menue").querySelectorAll("button").forEach(b=>b.onclick=()=>ansichtSetzen(b.dataset.k));
   ansichtSetzen(ANSICHT);
 }
 
+let STATUS=null,STAND=null,ANZ=new Map();
+function statusZeigen(){
+  const e=$("status"),s=STATUS;if(!s){e.textContent="";return}
+  if(s.k==="demo")e.innerHTML=`<span class="warn">${t("st_demo1")}</span>${t("st_demo2")}`;
+  else if(s.k==="fehler")e.innerHTML=`<span class="warn">${t("st_fehler")}${esc(s.m)}</span>`;
+  else e.textContent=t("st_"+s.k);
+}
+function standSetzen(){$("stand").textContent=STAND?t("st_letzter")+STAND.toLocaleString(LOC()):""}
+function fischOptionen(){
+  const sel=$("fFisch"),alt=sel.value;
+  const arten=[...new Set([...ARTEN,...ANZ.keys()])].sort((a,b)=>fn(a).localeCompare(fn(b),LOC()));
+  sel.innerHTML=`<option value="">${t("alleFische")}</option>`+arten.map(a=>`<option value="${esc(a)}">${esc(fn(a))}${ANZ.get(a)?` (${ANZ.get(a)})`:""}</option>`).join("");
+  sel.value=alt;
+}
+function statisch(){
+  document.documentElement.lang=LANG;document.title=t("title");
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $("sprachen").innerHTML=SPRACHEN.map(([k,n,l])=>`<button data-l="${k}" title="${l}" aria-label="${l}"${k===LANG?' class="an" aria-pressed="true"':' aria-pressed="false"'}>${n}</button>`).join("");
+  $("sprachen").querySelectorAll("button").forEach(b=>b.onclick=()=>spracheSetzen(b.dataset.l));
+}
+function spracheSetzen(k){
+  if(k===LANG)return;LANG=k;try{localStorage.setItem("optifish4_lang",k)}catch(_){}
+  statisch();standSetzen();statusZeigen();fischOptionen();menueBauen();zeichnen();steckbriefe();
+}
 async function laden(){
-  $("status").textContent="Lade Daten …";
+  STATUS={k:"laden"};statusZeigen();
   try{
     if(!CFG.url||!CFG.anon||/[?&]demo/.test(location.search)){
-      ALLE=demoDaten();$("status").innerHTML='<span class="warn">Beispieldaten (zufällig erzeugt, keine echten Fänge).</span> Trage in config.js deine Datenbank ein, dann erscheinen deine Fänge.';
+      ALLE=demoDaten();STATUS={k:"demo"};
     }else{
       const [f,m]=await Promise.all([holen("faenge"),holen("montagen")]);
       ALLE=f;MONTAGEN=Object.fromEntries(m.map(x=>[x.geraet+"|"+x.montage,x]));
-      $("status").textContent=ALLE.length?"":"Die Datenbank ist noch leer. Starte das Tool und fange einen Fisch.";
+      STATUS=ALLE.length?null:{k:"leer"};
     }
-  }catch(e){$("status").innerHTML='<span class="warn">Daten konnten nicht geladen werden: '+esc(e.message)+'</span>';ALLE=[]}
+  }catch(e){STATUS={k:"fehler",m:e.message};ALLE=[]}
+  statusZeigen();
   ALLE.forEach(x=>{if(x.koeder)x.koeder=koederName(x.koeder)});
   ALLE.forEach(x=>{x.haken=hakenFuer(x);x.perlen=perlenFuer(x);x.perlenText=x.perlen.map(perlenCode).join(" ")});
   const zeiten=ALLE.map(x=>x.zeit).filter(Boolean).sort();
-  $("stand").textContent=zeiten.length?"letzter Fang: "+new Date(zeiten[zeiten.length-1]).toLocaleString("de-DE"):"";
-  const anz=new Map();ALLE.forEach(x=>{if(x.fisch)anz.set(x.fisch,(anz.get(x.fisch)||0)+1)});
-  const arten=[...new Set([...ARTEN,...anz.keys()])].sort((a,b)=>a.localeCompare(b,"de"));
-  $("fFisch").innerHTML='<option value="">alle Fische</option>'+arten.map(a=>`<option value="${esc(a)}">${esc(a)}${anz.get(a)?` (${anz.get(a)})`:""}</option>`).join("");
+  STAND=zeiten.length?new Date(zeiten[zeiten.length-1]):null;standSetzen();
+  ANZ=new Map();ALLE.forEach(x=>{if(x.fisch)ANZ.set(x.fisch,(ANZ.get(x.fisch)||0)+1)});
+  fischOptionen();
   menueBauen();
   zeichnen();
   steckbriefe();
@@ -502,11 +551,11 @@ function auswahl(ohneFisch){
 }
 function mass(liste){
   const m=$("fMass").value,n=liste.length;
-  if(m==="n")return{v:n,txt:fmt(n),name:"Fänge"};
+  if(m==="n")return{v:n,txt:fmt(n),name:t("mName_n")};
   const sum=k=>liste.reduce((s,x)=>s+(+x[k]||0),0),mit=k=>liste.filter(x=>x[k]!=null).length;
   const k={gew:"gewicht_g",silber:"silber",ep:"ep"}[m];
   const v=mit(k)?sum(k)/mit(k):null;
-  return{v,txt:v==null?"–":fmt(v,m==="gew"?0:0),name:{gew:"Ø Gewicht (g)",silber:"Ø Silber je Fang",ep:"Ø EP je Fang"}[m]};
+  return{v,txt:v==null?"–":fmt(v,m==="gew"?0:0),name:t("mName_"+m)};
 }
 
 /* ---------- Diagramme ---------- */
@@ -530,7 +579,7 @@ function nett(m){if(m<4)return Math.ceil(m);const st=[1,2,2.5,5,10],e=Math.pow(1
 function gruppiere(liste,schluessel){const m=new Map();for(const x of liste){const k=schluessel(x);if(k==null||k==="")continue;(m.get(k)||m.set(k,[]).get(k)).push(x)}return m}
 function tabelle(el,kopf,zeilen,opt){
   // Zelle = HTML-Text oder {h:html, s:Sortierwert}; opt.sort=true macht die Kopfzeile klickbar
-  if(!zeilen.length){el.innerHTML='<div class="note">Keine Daten.</div>';return}
+  if(!zeilen.length){el.innerHTML=`<div class="note">${t("k_keine")}</div>`;return}
   const sortierbar=opt&&opt.sort,st=el._sort||(el._sort=null);
   const wert=c=>c&&typeof c==="object"?c.s:String(c).replace(/<[^>]*>/g,"");
   const html=c=>c&&typeof c==="object"?c.h:c;
@@ -538,10 +587,10 @@ function tabelle(el,kopf,zeilen,opt){
   if(sortierbar&&st){
     const d=st.dir==="auf"?1:-1;
     z.sort((a,b)=>{const x=wert(a.r[st.i]),y=wert(b.r[st.i]);
-      const c=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),"de",{numeric:true,sensitivity:"base"});
+      const c=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),LOC(),{numeric:true,sensitivity:"base"});
       return c*d||a.n-b.n});
   }
-  el.innerHTML=`<table class="${sortierbar?"sortbar":""}"><tr>${kopf.map((k,i)=>`<th${sortierbar?` data-i="${i}" class="sk${st&&st.i===i?" "+st.dir:""}" title="Zum Sortieren klicken"`:""}>${esc(k)}</th>`).join("")}</tr>${z.map(o=>`<tr>${o.r.map(c=>`<td>${html(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  el.innerHTML=`<table class="${sortierbar?"sortbar":""}"><tr>${kopf.map((k,i)=>`<th${sortierbar?` data-i="${i}" class="sk${st&&st.i===i?" "+st.dir:""}" title="${t("sortTip")}"`:""}>${esc(k)}</th>`).join("")}</tr>${z.map(o=>`<tr>${o.r.map(c=>`<td>${html(c)}</td>`).join("")}</tr>`).join("")}</table>`;
   if(sortierbar)el.querySelectorAll("th.sk").forEach(th=>th.onclick=()=>{
     const i=+th.dataset.i,cur=el._sort;
     el._sort={i,dir:cur&&cur.i===i&&cur.dir==="auf"?"ab":"auf"};   // erster Klick aufsteigend, zweiter absteigend
@@ -555,33 +604,33 @@ function zeichnen(){
   // Kennzahlen
   const summe=k=>L.reduce((s,x)=>s+(+x[k]||0),0);
   const mitPos=L.filter(x=>x.position),manuell=mitPos.filter(x=>x.position_quelle==="manuell");
-  $("kpis").innerHTML=[[fmt(L.length),"Fänge"],[kg(summe("gewicht_g")),"Gesamtgewicht"],[fmt(summe("silber"))+" ≈","Silber (geschätzt)"],[fmt(summe("ep")),"Erfahrungspunkte"],
-    [fmt(mitPos.length?100*manuell.length/mitPos.length:null)+" %","Positionen von Hand gesetzt"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+  $("kpis").innerHTML=[[fmt(L.length),t("kpi_n")],[kg(summe("gewicht_g")),t("kpi_gew")],[fmt(summe("silber"))+" ≈",t("kpi_silber")],[fmt(summe("ep")),t("kpi_ep")],
+    [fmt(mitPos.length?100*manuell.length/mitPos.length:null)+" %",t("kpi_hand")]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
   // Positionen
   const gp=gruppiere(L,x=>x.position);
-  $("posNote").innerHTML=`Wert: ${M.name}. `+(mitPos.length<L.length?`${L.length-mitPos.length} Fänge ohne Position sind nicht enthalten. `:"")+
-    ($("fPos").value==="alle"&&mitPos.length&&manuell.length<mitPos.length?'<span class="warn">Positionen der Automatik sind noch nicht zuverlässig; für gesicherte Zahlen oben „nur von Hand gesetzt“ wählen.</span>':"");
-  balken($("cPos"),POS.map(p=>{const l=gp.get(p)||[],m=mass(l);return{label:POSKURZ[p],v:m.v||0,txt:m.txt,farbe:POSFARBE[p],tipp:`${esc(POSNAME[p])}<br>Fänge: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b><br>Gesamtgewicht ${kg(l.reduce((s,x)=>s+(+x.gewicht_g||0),0))}`}}),{hoehe:210});
-  $("legPos").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:${POSFARBE[0]}"></i>ohne Position</span>`;
+  $("posNote").innerHTML=t("posNote_wert",{m:esc(M.name)})+(mitPos.length<L.length?t("posNote_ohne",{n:nz(L.length-mitPos.length,"fang")}):"")+
+    ($("fPos").value==="alle"&&mitPos.length&&manuell.length<mitPos.length?`<span class="warn">${t("warnAuto")}</span>`:"");
+  balken($("cPos"),POS.map(p=>{const l=gp.get(p)||[],m=mass(l);return{label:POSKURZ[p],v:m.v||0,txt:m.txt,farbe:POSFARBE[p],tipp:`${esc(POSNAME[p])}<br>${t("tip_faenge")}: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b><br>${t("tip_gesamt")} ${kg(l.reduce((s,x)=>s+(+x.gewicht_g||0),0))}`}}),{hoehe:210});
+  $("legPos").innerHTML=POS.map(p=>`<span><i style="background:${POSFARBE[p]}"></i>${POSNAME[p]}</span>`).join("")+`<span><i style="background:${POSFARBE[0]}"></i>${t("leg_ohnePos")}</span>`;
   // Tiefe, gestapelt nach Position (Anzahl)
   const tiefen=[...new Set(L.map(x=>x.tiefe_m).filter(t=>t!=null).map(Math.round))].sort((a,b)=>a-b);
   stapel($("cTiefe"),tiefen,t=>L.filter(x=>x.tiefe_m!=null&&Math.round(x.tiefe_m)===t),t=>t);
   // Stunde
-  balken($("cStunde"),Array.from({length:24},(_,h)=>{const l=L.filter(x=>x.stunde===h),m=mass(l);return{label:String(h),v:m.v||0,txt:m.txt,tipp:`${h}:00–${h}:59 Uhr<br>Fänge: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b>`}}));
+  balken($("cStunde"),Array.from({length:24},(_,h)=>{const l=L.filter(x=>x.stunde===h),m=mass(l);return{label:String(h),v:m.v||0,txt:m.txt,tipp:`${t("uhrFmt",{h})}<br>${t("tip_faenge")}: <b>${l.length}</b><br>${esc(M.name)}: <b>${m.txt}</b>`}}));
   // Wetter
-  const gw=[...gruppiere(L,x=>x.wetter)].map(([k,l])=>({label:k,l,m:mass(l)})).sort((a,b)=>(b.m.v||0)-(a.m.v||0));
-  balken($("cWetter"),gw.map(g=>({label:g.label,v:g.m.v||0,txt:g.m.txt,tipp:`${esc(g.label)}<br>Fänge: <b>${g.l.length}</b><br>${esc(M.name)}: <b>${g.m.txt}</b>`})),{hoehe:190});
+  const gw=[...gruppiere(L,x=>x.wetter)].map(([k,l])=>({label:wn(k),l,m:mass(l)})).sort((a,b)=>(b.m.v||0)-(a.m.v||0));
+  balken($("cWetter"),gw.map(g=>({label:g.label,v:g.m.v||0,txt:g.m.txt,tipp:`${esc(g.label)}<br>${t("tip_faenge")}: <b>${g.l.length}</b><br>${esc(M.name)}: <b>${g.m.txt}</b>`})),{hoehe:190});
   // Köder
   const gk=[...gruppiere(L.filter(x=>x.position&&x.koeder),x=>x.position+"|"+x.koeder+"|"+(x.perlenText||""))].map(([k,l])=>[k.split("|"),l]).sort((a,b)=>a[0][0]-b[0][0]||b[1].length-a[1].length);
-  tabelle($("tKoeder"),["Position","Köder","Haken","Perlen","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>[{h:esc(POSNAME0[k[0]]||k[0]),s:+k[0]},`<span class="l">${esc(k[1])}</span>`,`<span class="l">${esc(l[0].haken||"–")}</span>`,{h:perlenHtml(l[0].perlen||[]),s:(l[0].perlen||[]).length},l.length,{h:kg(mass0(l,"gewicht_g")),s:mass0(l,"gewicht_g")||0},{h:fmt(l.reduce((s,x)=>s+(+x.silber||0),0)),s:l.reduce((s,x)=>s+(+x.silber||0),0)}]),{sort:true});
+  tabelle($("tKoeder"),[t("th_pos"),t("th_koeder"),t("th_haken"),t("th_perlen"),t("th_faenge"),t("th_avg"),t("th_silber")],gk.map(([k,l])=>[{h:esc(POSNAME0[k[0]]||k[0]),s:+k[0]},`<span class="l">${esc(k[1])}</span>`,`<span class="l">${esc(l[0].haken||"–")}</span>`,{h:perlenHtml(l[0].perlen||[]),s:(l[0].perlen||[]).length},l.length,{h:kg(mass0(l,"gewicht_g")),s:mass0(l,"gewicht_g")||0},{h:fmt(l.reduce((s,x)=>s+(+x.silber||0),0)),s:l.reduce((s,x)=>s+(+x.silber||0),0)}]),{sort:true});
   // Montagen
   const gm=[...gruppiere(L,x=>x.montage)].sort((a,b)=>a[0].localeCompare(b[0]));
-  tabelle($("tMontage"),["Periode","Seit","Fänge","Ø Gewicht","Silber ≈"],gm.map(([k,l])=>{const d=MONTAGEN[(l[0].geraet||"")+"|"+k];return[esc(k),esc((d&&d.daten&&d.daten.von)||"–"),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]}));
+  tabelle($("tMontage"),[t("th_periode"),t("th_seit"),t("th_faenge"),t("th_avg"),t("th_silber")],gm.map(([k,l])=>{const d=MONTAGEN[(l[0].geraet||"")+"|"+k];return[esc(k),esc((d&&d.daten&&d.daten.von)||"–"),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]}));
   // Heatmap
   heat($("cHeat"),L,tiefen);
   // Arten
   const ga=[...gruppiere(auswahl(true),x=>x.fisch)].sort((a,b)=>b[1].length-a[1].length);
-  tabelle($("tFisch"),["Fisch","Fänge","Ø Gewicht","Max","Silber ≈"],ga.map(([k,l])=>[{h:`<a class="artlink" data-art="${esc(k)}" title="Steckbrief anzeigen">${esc(k)}</a>`,s:k},l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  tabelle($("tFisch"),[t("th_fisch"),t("th_faenge"),t("th_avg"),t("th_max"),t("th_silber")],ga.map(([k,l])=>[{h:`<a class="artlink" data-art="${esc(k)}" title="${t("stecTip")}">${esc(fn(k))}</a>`,s:fn(k)},l.length,kg(mass0(l,"gewicht_g")),kg(Math.max(...l.map(x=>+x.gewicht_g||0))),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
   karte(L);
   liste(L);
 }
@@ -594,7 +643,7 @@ function koordPixel(x,y){return[KARTE.px0+(x-KARTE.x0)/(KARTE.x1-KARTE.x0)*(KART
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
-  $("legKarte").innerHTML=`<span><i style="background:#ff5a1f;border-radius:50%"></i>Fang</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`;
+  $("legKarte").innerHTML=`<span><i style="background:#ff5a1f;border-radius:50%"></i>${t("leg_fang")}</span>`+`<span>${t("leg_koord",{a:pkt.length,b:L.length})}</span>`;
   let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
   const V0={x:vx,y:vy,w:vw,h:vh},V={...V0},asp=vw/vh;
   el.innerHTML=`<div class="karte"><svg></svg></div>`;
@@ -605,7 +654,7 @@ function karte(L){
     svg.innerHTML=`<image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
       pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="#ff5a1f" fill-opacity=".9" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
     svg.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
-      c.onmousemove=e=>tipShow(e,`<b>${esc(x.fisch)}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):""}<br>Koordinaten ${esc(q.k)}<br>Tiefe ${x.tiefe_m??"–"} m<br>Köder: ${x.koeder?esc(x.koeder):"–"}${x.perlen&&x.perlen.length?" "+perlenHtml(x.perlen):""}`);
+      c.onmousemove=e=>tipShow(e,`<b>${esc(fn(x.fisch))}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"}):""}<br>${t("tip_koord")} ${esc(q.k)}<br>${t("tip_tiefe")} ${x.tiefe_m??"–"} ${t("u_m")}<br>${t("tip_koeder")}: ${x.koeder?esc(x.koeder):"–"}${x.perlen&&x.perlen.length?" "+perlenHtml(x.perlen):""}`);
       c.onmouseleave=tipHide});
   }
   let wartet=false;const plan=()=>{if(wartet)return;wartet=true;setTimeout(()=>{wartet=false;zeichnen()},16)};
@@ -629,7 +678,7 @@ function karte(L){
 }
 function mass0(l,k){const w=l.filter(x=>x[k]!=null);return w.length?w.reduce((s,x)=>s+(+x[k]),0)/w.length:null}
 function stapel(el,tiefen,holen,beschr){
-  if(!tiefen.length){el.innerHTML='<div class="note">Keine Tiefenwerte.</div>';return}
+  if(!tiefen.length){el.innerHTML=`<div class="note">${t("k_tiefe")}</div>`;return}
   const W=520,H=200,Lm=36,B=24,T=8,R=6,teile=tiefen.map(t=>({t,l:holen(t)})),max=nett(Math.max(1,...teile.map(x=>x.l.length))),bw=(W-Lm-R)/teile.length;
   let s=`<svg viewBox="0 0 ${W} ${H}">`;
   for(let i=0;i<=4;i++){const y=T+(H-T-B)*(1-i/4);s+=`<line x1="${Lm}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${Lm-5}" y="${y+4}" text-anchor="end">${fmt(max*i/4,max<4?1:0)}</text>`}
@@ -639,30 +688,31 @@ function stapel(el,tiefen,holen,beschr){
     s+=`</g>`+(teile.length<=16||i%2===0?`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${d.t}</text>`:"")});
   el.innerHTML=s+"</svg>";
   el.querySelectorAll(".bar").forEach(g=>{const d=teile[+g.dataset.i];
-    g.onmousemove=e=>tipShow(e,`${d.t} m: <b>${d.l.length}</b> Fänge`+POS.map(p=>`<br>${POSNAME[p]}: ${d.l.filter(x=>x.position===p).length}`).join("")+`<br>ohne Position: ${d.l.filter(x=>!x.position).length}`);
+    g.onmousemove=e=>tipShow(e,`${d.t} ${t("u_m")}: <b>${nz(d.l.length,"fang")}</b>`+POS.map(p=>`<br>${POSNAME[p]}: ${d.l.filter(x=>x.position===p).length}`).join("")+`<br>${t("leg_ohnePos")}: ${d.l.filter(x=>!x.position).length}`);
     g.onmouseleave=tipHide});
 }
 function heat(el,L,tiefen){
-  if(!tiefen.length){el.innerHTML='<div class="note">Keine Tiefenwerte.</div>';return}
+  if(!tiefen.length){el.innerHTML=`<div class="note">${t("k_tiefe")}</div>`;return}
   const zell=(p,t)=>L.filter(x=>x.position===p&&x.tiefe_m!=null&&Math.round(x.tiefe_m)===t).length;
   const max=Math.max(1,...POS.flatMap(p=>tiefen.map(t=>zell(p,t))));
-  el.innerHTML=`<table><tr><th>Position</th>${tiefen.map(t=>`<th>${t}</th>`).join("")}</tr>`+POS.map(p=>`<tr><td>${POSNAME[p]}</td>${tiefen.map(t=>{const n=zell(p,t),a=n/max;
+  el.innerHTML=`<table><tr><th>${t("th_pos")}</th>${tiefen.map(t=>`<th>${t}</th>`).join("")}</tr>`+POS.map(p=>`<tr><td>${POSNAME[p]}</td>${tiefen.map(t=>{const n=zell(p,t),a=n/max;
     return`<td style="background:color-mix(in srgb,var(--seq) ${Math.round(a*85)}%,transparent);color:${a>.55?"#fff":"var(--tx)"}">${n||""}</td>`}).join("")}</tr>`).join("")+"</table>";
 }
 function liste(L){
-  const sp=[["zeit","Zeit"],["fisch","Fisch"],["gewicht_g","Gewicht"],["position","Position"],["tiefe_m","Tiefe"],["stunde","Std."],["wetter","Wetter"],["koeder","Köder"],["haken","Haken"],["perlenText","Perlen"],["silber","Silber ≈"],["ep","EP"]];
+  const sp=[["zeit",t("th_zeit")],["fisch",t("th_fisch")],["gewicht_g",t("th_gewicht")],["position",t("th_pos")],["tiefe_m",t("th_tiefe")],["stunde",t("th_std")],["wetter",t("th_wetter")],["koeder",t("th_koeder")],["haken",t("th_haken")],["perlenText",t("th_perlen")],["silber",t("th_silber")],["ep",t("th_ep")]];
   const z=[...L].sort((a,b)=>{const x=a[SORT.k],y=b[SORT.k];if(x==null)return 1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*SORT.r}).slice(0,300);
   const el=$("tListe");
   el.innerHTML=`<table><tr>${sp.map(([k,n])=>`<th class="${["fisch","wetter","koeder","haken"].includes(k)?"l":""}" data-k="${k}">${n}${SORT.k===k?(SORT.r>0?" ▲":" ▼"):""}</th>`).join("")}</tr>`+z.map(x=>`<tr>
-   <td>${x.zeit?new Date(x.zeit).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}):"–"}</td><td class="l">${esc(x.fisch)}</td><td>${kg(x.gewicht_g)}</td>
-   <td class="l">${x.position?esc(POSNAME0[x.position]||x.position)+(x.position_quelle==="auto"?"*":""):"–"}</td><td>${x.tiefe_m??"–"}</td><td>${x.stunde??"–"}</td><td class="l">${esc(x.wetter)}</td><td class="l">${esc(x.koeder)}</td><td class="l">${esc(x.haken)}</td><td class="l">${perlenHtml(x.perlen||[])}</td>
-   <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">* Position von der Automatik · ? Silber ungenau geschätzt</div>`;
+   <td>${x.zeit?new Date(x.zeit).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"}):"–"}</td><td class="l">${esc(fn(x.fisch))}</td><td>${kg(x.gewicht_g)}</td>
+   <td class="l">${x.position?esc(POSNAME0[x.position]||x.position)+(x.position_quelle==="auto"?"*":""):"–"}</td><td>${x.tiefe_m??"–"}</td><td>${x.stunde??"–"}</td><td class="l">${esc(wn(x.wetter))}</td><td class="l">${esc(x.koeder)}</td><td class="l">${esc(x.haken)}</td><td class="l">${perlenHtml(x.perlen||[])}</td>
+   <td>${x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"–"}</td><td>${x.ep??"–"}</td></tr>`).join("")+`</table><div class="note">${t("listeNote")}</div>`;
   el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;SORT=SORT.k===k?{k,r:-SORT.r}:{k,r:-1};liste(L)});
 }
 ["fVon","fBis","fFisch","fPos","fMass"].forEach(id=>$(id).addEventListener("change",zeichnen));
 $("fFisch").addEventListener("change",steckbriefe);
 $("fReset").onclick=()=>{["fVon","fBis","fFisch"].forEach(i=>$(i).value="");$("fPos").value="alle";$("fMass").value="n";zeichnen();steckbriefe()};
 $("tFisch").addEventListener("click",e=>{const a=e.target.closest("a.artlink");if(!a)return;e.preventDefault();$("fFisch").value=a.dataset.art;zeichnen();steckbriefe()});
+statisch();
 laden();
 </script>
 </body>
