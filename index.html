@@ -68,7 +68,7 @@ th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decora
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
- <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel). Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
+ <section class="card breit"><h2>Karte</h2><div class="note">Fangorte im Norwegischen Meer (Koordinaten aus dem Spiel) auf einer Seekarte mit Tiefenstufen (dunkler = flacher, hell = tief) und Lotungen in Metern. Maus über einen Punkt zeigt den Fang. Mausrad = zoomen, mit gedrückter Maustaste ziehen = verschieben, Doppelklick = zurück zur Ausgangsansicht.</div>
   <div class="leg" id="legKarte"></div>
   <label class="note"><input type="checkbox" id="kGebiete" checked> Empfohlene Gebiete</label> &nbsp; <label class="note">Ausschnitt <select id="kZoom"><option value="fang">auf die Fänge zoomen</option><option value="ganz">ganze Karte</option></select></label>
   <div id="cKarte"></div></section>
@@ -190,8 +190,38 @@ const FISCHE={ // h = halbe Körperhöhe in px (Länge ca. 156 px); txt = Kennze
  "Steinbutt":{typ:"platt",rx:56,ry:52,r:"#7d7258",b:"#e0d8c0",hoecker:1,txt:"Fast kreisrunder, linksäugiger Plattfisch mit Knochenhöckern, sandbraun gefleckt."},
  "Heilbutt":{typ:"platt",rx:78,ry:30,r:"#4d5a48",b:"#e8e8de",raute:1,spiegel:1,maulgross:1,txt:"Langgestreckter, rechtsäugiger Plattfisch, dunkel olivgrün, großes Maul, riesig."},
  "Schwertfisch":{h:17,a:.8,r:"#46587a",b:"#d7dae0",f:"#3b4a66",d:1,af:1,schnabel:42,x0:54,schw:"mond",auge:5.5,rueckenhoch:1,hohed:2,txt:"Langes, flaches Schwert, hohe sichelförmige Rückenflosse, Mondsichel-Schwanz, keine Bauchflossen."},
- "Gotteslachs":{typ:"scheibe",r:"#4a6c88",b:"#d98a90",f:"#d8454f",txt:"Scheibenförmig, blaugrau mit weißen Punkten, leuchtend rote Flossen und Lippen."}
+ "Gotteslachs":{typ:"scheibe",r:"#4a6c88",b:"#d98a90",f:"#d8454f",txt:"Scheibenförmig, blaugrau mit weißen Punkten, leuchtend rote Flossen und Lippen."},
+ "Kliesche":{typ:"platt",rx:56,ry:36,r:"#b39b72",b:"#e0d8c0",spiegel:1,txt:"Kleiner ovaler, rechtsäugiger Plattfisch, sandbraun, raue Schuppen, stark gebogene Seitenlinie."},
+ "Heringshai":{typ:"hai",r:"#3f5568",b:"#eef0f0",f:"#34495c",txt:"Gedrungener Hai, blaugrauer Rücken, weißer Bauch, spitze Schnauze, Kiel am Schwanzstiel."},
+ "Adlerfisch":{h:17,a:.8,r:"#8a7f6a",b:"#e6e0cf",f:"#7a705c",d:2,af:1,lang:1,auge:5,schw:"gerade",txt:"Kräftiger, silbrig-bronzefarbener Küstenräuber mit langer Rückenflosse und gelb-orangem Maulinneren."},
+ "Arktischer Rochen":{typ:"platt",rx:62,ry:56,r:"#6f6254",b:"#d8d2c4",txt:"Rautenförmiger, dunkelbrauner Rochen mit kräftigen Dornen auf Rücken und Schwanz."},
+ "Auster":{typ:"scheibe",r:"#9a9486",b:"#d8d3c6",f:"#8a8476",txt:"Raue, blättrige, graubraune Schale mit weißlicher Innenseite."},
+ "Blauer Seewolf":{h:16,a:.6,b2:1.2,r:"#58708a",b:"#a6b4c2",f:"#4b6279",d:1,af:1,kopf:.4,lang:1,durch:1,schw:"rund",auge:4.2,maul:1.4,zaehne:1,txt:"Blaugrauer, kaum gezeichneter Seewolf mit kräftigem Kopf und starken Zähnen."},
+ "Blauflossen-Thunfisch":{h:19,a:.8,r:"#1f3a5f",b:"#dfe3e8",f:"#1f3a5f",d:2,af:1,finlets:1,schw:"mond",auge:5,txt:"Torpedoförmig, dunkelblauer Rücken, silberner Bauch, gelbe Flößchen, Mondsichel-Schwanz."},
+ "Blauleng":{h:11,a:.9,r:"#7b7a6a",b:"#d9d6c6",f:"#6b6a5c",d:2,af:1,lang:1,bart:1.1,auge:4.5,schw:"gerade",txt:"Langgestreckter Dorschartiger, graubraun mit hellem Bauch, kleiner Bartfaden, zwei Rückenflossen."},
+ "Conger":{h:10,a:.9,r:"#5e6460",b:"#c9c9bd",f:"#555b57",d:1,af:1,lang:1,durch:1,schw:"rund",auge:5,txt:"Schlangenförmig, graubraun, ohne Bauchflossen, großer Kopf mit kräftigem Maul."},
+ "Esmarks Aalmutter":{h:9,a:.9,r:"#b9a27a",b:"#e0d3b4",f:"#a8916a",d:1,af:1,lang:1,schw:"rund",durch:1,auge:3.4,streifen:"baender",txt:"Lange, aalartige Aalmutter, hell mit dunklen Querbändern."},
+ "Fußballfisch":{typ:"scheibe",r:"#2c2622",b:"#4a403a",f:"#2c2622",txt:"Kugeliger, schwarzbrauner Tiefsee-Anglerfisch mit Leuchtköder auf der Stirn und großen Zähnen."},
+ "Gemeine Miesmuschel":{typ:"scheibe",r:"#2a3550",b:"#6b7690",f:"#2a3550",txt:"Länglich-keilförmige, blauschwarze Schale."},
+ "Gewöhnlicher Leng":{h:11,a:.9,r:"#7c7a54",b:"#dedcc0",f:"#6c6a46",d:2,af:1,lang:1,bart:1.2,weissrand:1,auge:4.2,schw:"gerade",txt:"Sehr lang und schlank, olivbraun mit hellem Bauch, Bartfaden, helle Flossensäume."},
+ "Grenadierfisch":{h:14,a:.8,r:"#6d6358",b:"#b9b0a2",f:"#5e554b",d:2,af:1,lang:1,durch:1,schw:"rund",auge:7,txt:"Großer Kopf mit großen Augen, lang auslaufender, dünner Schwanz ohne Schwanzflosse."},
+ "Grönlandhai":{typ:"hai",r:"#6c6862",b:"#aaa59c",f:"#5c5852",txt:"Plumper graubrauner Hai mit kurzer, runder Schnauze, kleinen Augen und kleinen Rückenflossen."},
+ "Isländische Kammmuschel":{typ:"scheibe",r:"#c97a52",b:"#ecd2bc",f:"#b86a44",txt:"Fächerförmige, gerippte Schale, rosa-orange bis rötlich-braun."},
+ "Königskrabbe":{typ:"scheibe",r:"#c4452a",b:"#e8a07a",f:"#b03a22",txt:"Rotorangener, dorniger Panzer, kräftige Scheren, lange Laufbeine."},
+ "Kragenhai":{typ:"hai",r:"#6e5c4e",b:"#b8a898",f:"#5e4e42",txt:"Aalförmiger brauner Hai mit sechs Kiemenspalten, gefranste Kiemendeckel wie ein Kragen."},
+ "Langohr-Aalmutter":{h:9,a:.9,r:"#9a8a6e",b:"#d6cbb0",f:"#8a7a60",d:1,af:1,lang:1,schw:"rund",durch:1,auge:3.4,pf:1.9,txt:"Schlanke Aalmutter mit langer Rücken- und Afterflosse und auffällig langen Brustflossen."},
+ "Riesenhai":{typ:"hai",r:"#5f5f5a",b:"#aeaea6",f:"#52524d",txt:"Riesiger graubrauner Hai mit weit geöffnetem Maul und sehr langen Kiemenspalten."},
+ "Rotbarsch":{h:21,a:.75,r:"#e0502a",b:"#f6b79a",f:"#cc4524",d:1,af:1,stachel:1,auge:7,maul:1.2,txt:"Leuchtend orangerot, große Augen, stachelige Rückenflosse, kräftiger Kopf."},
+ "Schwarzer Degenfisch":{h:6,a:1,r:"#2a2f36",b:"#3c424a",f:"#2a2f36",d:1,af:1,lang:1,schw:"gabel",auge:6,zaehne:1,txt:"Extrem langgestreckt, schwarz-silbrig, große Augen, großes Maul mit Fangzähnen."},
+ "Schwarzer Heilbutt":{typ:"platt",rx:74,ry:30,r:"#4a4038",b:"#6a5f55",raute:1,maulgross:1,txt:"Langgestreckter, dunkelbrauner Plattfisch, beide Seiten dunkel, Augen am Rand der Oberseite."},
+ "Schwarzfisch":{h:15,a:.85,r:"#2e2a28",b:"#4c4743",f:"#2e2a28",d:1,af:1,lang:1,schw:"gerade",auge:4.5,txt:"Länglicher, dunkelbrauner bis schwarzer Fisch mit einer langen Rückenflosse."},
+ "Seekatze":{h:16,a:.75,r:"#8a7f70",b:"#d5cdbf",f:"#7a6f62",d:2,af:1,lang:1,schw:"rund",auge:7,txt:"Silbrigbraun, großer Kopf, große Augen, Rückenstachel, lang ausgezogener Rattenschwanz."},
+ "Seeteufel":{typ:"platt",rx:70,ry:48,r:"#7d6d55",b:"#d6cdb8",maulgross:1,txt:"Riesiger flacher Kopf mit gewaltigem Maul voller Zähne, Angel auf der Stirn, braun marmoriert."},
+ "Sternrochen":{typ:"platt",rx:60,ry:54,r:"#6a5a48",b:"#d8d0c0",txt:"Rautenförmiger dunkler Rochen mit sternförmigen Dornenbasen auf Rücken und Schwanz."},
+ "Taschenkrebs":{typ:"scheibe",r:"#b2573a",b:"#e0b08a",f:"#9c4a30",txt:"Rotbrauner, breiter Panzer mit gewelltem Rand, große Scheren mit schwarzen Spitzen."},
+ "Wrackbarsch":{h:22,a:.8,r:"#6f6a5c",b:"#c9c4b4",f:"#605b4e",d:1,af:1,stachel:1,auge:5.5,maul:1.3,txt:"Kräftiger graubrauner Barsch mit rauem Kopf, Knochenleisten am Kiemendeckel und Stacheln."}
 };
+const ARTEN=Object.keys(FISCHE).sort((a,b)=>a.localeCompare(b,"de"));
 const FISCHSTD={h:17,a:.8,r:"#8a8f94",b:"#dde0e0",f:"#777c80",d:1,af:1,auge:5};
 let _fid=0;
 const FOTODEFS=id=>`<filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 -.35"/></filter>
@@ -354,7 +384,8 @@ function steckbriefe(){
   BILDFEHLT.clear();BILDOK=0;
   const filter=($("sbSuche").value||"").toLowerCase();
   const arten=gruppiere(ALLE.filter(x=>x.fisch),x=>x.fisch);
-  const liste=[...arten].filter(([a])=>a.toLowerCase().includes(filter)).sort((a,b)=>b[1].length-a[1].length);
+  const alle=new Map(ARTEN.map(a=>[a,[]]));for(const [a,l] of arten)alle.set(a,l);   // alle Arten des Gewässers, auch ohne Fang
+  const liste=[...alle].filter(([a])=>a.toLowerCase().includes(filter)).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],"de"));
   if(!liste.length){el.innerHTML='<div class="note">Keine Fischart gefunden.</div>';return}
   const pct=r=>`${r.c} von ${r.t} (${fmt(r.c/r.t*100,0)} %)`;
   el.innerHTML=liste.map(([art,L])=>{
@@ -367,7 +398,7 @@ function steckbriefe(){
           wi=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.stufe},1),wr=beste(art,ALLE,x=>{const w=windInfo(x.wind);return w&&w.richtung},1);
     const kd=beste(art,ALLE.filter(x=>x.koeder),x=>x.koeder,5,4);
     const zl=(r,f)=>r.length?`<ol>${r.map(q=>`<li>${f(q)} <span class="mut">${pct(q)}</span></li>`).join("")}</ol>`:'<div class="mut">noch keine Daten</div>';
-    const wenig=L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
+    const wenig=!L.length?`<div class="warn sbw">Noch kein Fang dieser Art.</div>`:L.length<10?`<div class="warn sbw">Nur ${L.length} Fang${L.length==1?"":"e"} – die Tendenzen sind unsicher.</div>`:"";
     const nm=wi[0]?`${wi[0].v}${wr[0]?`, meist aus ${esc(wr[0].v)}`:""}`:"–";
     return`<article class="sb"><div class="sbbild">${fischBild(art)}</div><div class="sbk"><h3>${esc(art)}</h3>
       <div class="sbtxt">${esc((FISCHE[art]||{}).txt||"")}</div><div class="sbmeta">${L.length} Fänge · Ø ${kg(gw.length?gw.reduce((a,b)=>a+b,0)/gw.length:null)}${gw.length?` · größter ${kg(Math.max(...gw))}`:""}</div>${wenig}
@@ -513,7 +544,7 @@ const GEBIETE=[
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
-  $("legKarte").innerHTML=`<span><i style="background:var(--s1);border-radius:50%"></i>Fang</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`+($("kGebiete").checked?GEBIETE.map(G=>`<span><i style="background:#ffd400;border:1px solid #000"></i>${G.n} ${G.name}</span>`).join(""):"");
+  $("legKarte").innerHTML=`<span><i style="background:#ff5a1f;border-radius:50%"></i>Fang</span>`+`<span>${pkt.length} von ${L.length} Fängen mit Koordinaten</span>`+($("kGebiete").checked?GEBIETE.map(G=>`<span><i style="background:#ffd400;border:1px solid #000"></i>${G.n} ${G.name}</span>`).join(""):"");
   let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
   if($("kZoom").value==="fang"&&pkt.length){
     const xs=pkt.map(q=>q.p[0]),ys=pkt.map(q=>q.p[1]);
@@ -531,7 +562,7 @@ function karte(L){
     svg.innerHTML=`<image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
     ($("kGebiete").checked?GEBIETE.map((G,i)=>{const a=koordPixel(G.x0,G.y1),z=koordPixel(G.x1,G.y0),w=z[0]-a[0],h=z[1]-a[1];
       return `<g class="gebiet" data-g="${i}"><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#ffd400" fill-opacity=".18" stroke="#000" stroke-width="${(f*3.4).toFixed(2)}" stroke-opacity=".7"/><rect x="${a[0].toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#ffd400" stroke-width="${(f*1.8).toFixed(2)}" stroke-dasharray="${(f*6).toFixed(1)} ${(f*3).toFixed(1)}"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(f*9).toFixed(1)}" fill="#ffd400" stroke="#000" stroke-width="${(f*1.2).toFixed(2)}"/><text x="${a[0].toFixed(1)}" y="${(a[1]+f*3.8).toFixed(1)}" text-anchor="middle" font-size="${(f*11).toFixed(1)}" font-weight="700" fill="#000">${G.n}</text></g>`}).join(""):"")+
-      pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="var(--s1)" fill-opacity=".8" stroke="#000" stroke-opacity=".55" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
+      pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="#ff5a1f" fill-opacity=".9" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
     svg.querySelectorAll(".gebiet").forEach(g=>{const G=GEBIETE[+g.dataset.g];
       g.onmousemove=e=>tipShow(e,`<b>Gebiet ${G.n} · ${G.name}</b><br>Koordinaten ${G.x0}–${G.x1} : ${G.y0}–${G.y1}<br>${G.info}`);g.onmouseleave=tipHide});
     svg.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
