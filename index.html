@@ -51,6 +51,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .sbzahlen b{display:block;font-size:20px;font-weight:600}.sbzahlen span{font-size:11px;color:var(--tx2)}
 .sb ol{margin:0;padding-left:18px}.sb li{margin:1px 0}.mut{color:var(--tx2);font-size:12px}.sbwet{font-size:13px}
 #sbSuche{width:220px}
+th.sk{cursor:pointer;user-select:none;white-space:nowrap}th.sk:hover{text-decoration:underline}th.sk.auf::after{content:" ▲";font-size:.7em}th.sk.ab::after{content:" ▼";font-size:.7em}
 </style>
 </head>
 <body>
@@ -441,8 +442,25 @@ function balken(el,daten,{farbe="var(--seq)",hoehe=190,horizontal=false}={}){
 }
 function nett(m){if(m<4)return Math.ceil(m);const st=[1,2,2.5,5,10],e=Math.pow(10,Math.floor(Math.log10(m/4)));for(const f of st)if(f*e*4>=m)return f*e*4;return m}
 function gruppiere(liste,schluessel){const m=new Map();for(const x of liste){const k=schluessel(x);if(k==null||k==="")continue;(m.get(k)||m.set(k,[]).get(k)).push(x)}return m}
-function tabelle(el,kopf,zeilen){
-  el.innerHTML=zeilen.length?`<table><tr>${kopf.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${zeilen.map(z=>`<tr>${z.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`:'<div class="note">Keine Daten.</div>';
+function tabelle(el,kopf,zeilen,opt){
+  // Zelle = HTML-Text oder {h:html, s:Sortierwert}; opt.sort=true macht die Kopfzeile klickbar
+  if(!zeilen.length){el.innerHTML='<div class="note">Keine Daten.</div>';return}
+  const sortierbar=opt&&opt.sort,st=el._sort||(el._sort=null);
+  const wert=c=>c&&typeof c==="object"?c.s:String(c).replace(/<[^>]*>/g,"");
+  const html=c=>c&&typeof c==="object"?c.h:c;
+  let z=zeilen.map((r,n)=>({r,n}));
+  if(sortierbar&&st){
+    const d=st.dir==="auf"?1:-1;
+    z.sort((a,b)=>{const x=wert(a.r[st.i]),y=wert(b.r[st.i]);
+      const c=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),"de",{numeric:true,sensitivity:"base"});
+      return c*d||a.n-b.n});
+  }
+  el.innerHTML=`<table class="${sortierbar?"sortbar":""}"><tr>${kopf.map((k,i)=>`<th${sortierbar?` data-i="${i}" class="sk${st&&st.i===i?" "+st.dir:""}" title="Zum Sortieren klicken"`:""}>${esc(k)}</th>`).join("")}</tr>${z.map(o=>`<tr>${o.r.map(c=>`<td>${html(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  if(sortierbar)el.querySelectorAll("th.sk").forEach(th=>th.onclick=()=>{
+    const i=+th.dataset.i,cur=el._sort;
+    el._sort={i,dir:cur&&cur.i===i&&cur.dir==="auf"?"ab":"auf"};   // erster Klick aufsteigend, zweiter absteigend
+    tabelle(el,kopf,zeilen,opt);
+  });
 }
 
 function zeichnen(){
@@ -469,7 +487,7 @@ function zeichnen(){
   balken($("cWetter"),gw.map(g=>({label:g.label,v:g.m.v||0,txt:g.m.txt,tipp:`${esc(g.label)}<br>Fänge: <b>${g.l.length}</b><br>${esc(M.name)}: <b>${g.m.txt}</b>`})),{hoehe:190});
   // Köder
   const gk=[...gruppiere(L.filter(x=>x.position&&x.koeder),x=>x.position+"|"+x.koeder+"|"+(x.perlenText||""))].map(([k,l])=>[k.split("|"),l]).sort((a,b)=>a[0][0]-b[0][0]||b[1].length-a[1].length);
-  tabelle($("tKoeder"),["Position","Köder","Haken","Perlen","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>["Position "+esc(k[0]),`<span class="l">${esc(k[1])}</span>`,`<span class="l">${esc(l[0].haken||"–")}</span>`,perlenHtml(l[0].perlen||[]),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]));
+  tabelle($("tKoeder"),["Position","Köder","Haken","Perlen","Fänge","Ø Gewicht","Silber ≈"],gk.map(([k,l])=>[{h:"Position "+esc(k[0]),s:+k[0]},`<span class="l">${esc(k[1])}</span>`,`<span class="l">${esc(l[0].haken||"–")}</span>`,{h:perlenHtml(l[0].perlen||[]),s:(l[0].perlen||[]).length},l.length,{h:kg(mass0(l,"gewicht_g")),s:mass0(l,"gewicht_g")||0},{h:fmt(l.reduce((s,x)=>s+(+x.silber||0),0)),s:l.reduce((s,x)=>s+(+x.silber||0),0)}]),{sort:true});
   // Montagen
   const gm=[...gruppiere(L,x=>x.montage)].sort((a,b)=>a[0].localeCompare(b[0]));
   tabelle($("tMontage"),["Periode","Seit","Fänge","Ø Gewicht","Silber ≈"],gm.map(([k,l])=>{const d=MONTAGEN[(l[0].geraet||"")+"|"+k];return[esc(k),esc((d&&d.daten&&d.daten.von)||"–"),l.length,kg(mass0(l,"gewicht_g")),fmt(l.reduce((s,x)=>s+(+x.silber||0),0))]}));
