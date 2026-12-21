@@ -643,7 +643,12 @@ function koordPixel(x,y){return[KARTE.px0+(x-KARTE.x0)/(KARTE.x1-KARTE.x0)*(KART
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
-  $("legKarte").innerHTML=`<span><i style="background:#ff5a1f;border-radius:50%"></i>${t("leg_fang")}</span>`+`<span>${t("leg_koord",{a:pkt.length,b:L.length})}</span>`;
+  const gws=pkt.map(q=>+q.x.gewicht_g).filter(g=>g>0),gmin=gws.length?Math.min(...gws):0,gmax=gws.length?Math.max(...gws):0;
+  // Farbe nach Gewicht: leichtester Fang rot, schwerster grün (logarithmisch, damit wenige Riesen nicht alle anderen rot färben)
+  const farbe=g=>{if(!(g>0)||gmax<=gmin)return gws.length&&gmax<=gmin?"hsl(120 70% 40%)":"#8a96a6";
+    const u=Math.log(g/gmin)/Math.log(gmax/gmin);return`hsl(${Math.round(120*Math.min(1,Math.max(0,u)))} 78% 42%)`};
+  const skala="linear-gradient(90deg,"+[0,.25,.5,.75,1].map(u=>`hsl(${120*u} 78% 42%)`).join(",")+")";
+  $("legKarte").innerHTML=(gws.length?`<span>${kg(gmin)} <span style="display:inline-block;width:110px;height:10px;border-radius:5px;vertical-align:middle;background:${skala}"></span> ${kg(gmax)}</span>`:`<span>${t("leg_fang")}</span>`)+`<span>${t("leg_koord",{a:pkt.length,b:L.length})}</span>`;
   let vx=0,vy=0,vw=KARTE.breite,vh=KARTE.hoehe;
   const V0={x:vx,y:vy,w:vw,h:vh},V={...V0},asp=vw/vh;
   el.innerHTML=`<div class="karte"><svg></svg></div>`;
@@ -652,7 +657,7 @@ function karte(L){
     const f=V.w/KARTE.breite,r=f*4.2;
     svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);
     svg.innerHTML=`<image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
-      pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="#ff5a1f" fill-opacity=".9" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
+      pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>`<circle data-i="${pkt.indexOf(q)}" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="${farbe(+q.x.gewicht_g)}" fill-opacity=".95" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`).join("");
     svg.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
       c.onmousemove=e=>tipShow(e,`<b>${esc(fn(x.fisch))}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"}):""}<br>${t("tip_koord")} ${esc(q.k)}<br>${t("tip_tiefe")} ${x.tiefe_m??"–"} ${t("u_m")}<br>${t("tip_koeder")}: ${x.koeder?esc(x.koeder):"–"}${x.perlen&&x.perlen.length?" "+perlenHtml(x.perlen):""}`);
       c.onmouseleave=tipHide});
