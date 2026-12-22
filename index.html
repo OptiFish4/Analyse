@@ -58,7 +58,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .karte{max-width:900px;margin:auto;overflow:hidden;border-radius:6px}.karte svg{overflow:hidden;touch-action:none;cursor:grab}.karte svg.zieht{cursor:grabbing}.karte circle{cursor:default}
 .sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:8px}
 .sb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf)}
-.sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}.sbbild img.fotofisch{display:block;width:100%;height:130px;object-fit:contain;mix-blend-mode:multiply}
+.sbbild{background:linear-gradient(#dbe8f1,#b9d0e0);padding:8px 10px}.sbbild svg{max-height:130px}.sbbild img.fotofisch,.sbbild video.fotofisch{display:block;width:100%;height:130px;object-fit:contain;mix-blend-mode:multiply;background:transparent}
 .sbk{padding:8px 12px 12px}.sbk h3{margin:0;font-size:16px}.sbk h4{margin:10px 0 2px;font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .perlenzu{white-space:nowrap}.sbtxt{font-size:12px;color:var(--tx2);margin:2px 0 4px}.sbmeta{font-size:12px;color:var(--tx2)}.sbw{font-size:12px;margin-top:2px}
 .sbzahlen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sbzahlen div{background:var(--bg);border-radius:8px;padding:6px 10px}
@@ -410,9 +410,17 @@ function fischSvg(name){
 /* Fischbilder: Datei fische/<Name>.png (oder .jpg/.jpeg/.webp); fehlt sie, erscheint die Zeichnung. */
 const BILDENDUNGEN=["jpeg","jpg","png","webp","JPG","JPEG","PNG"],BILDORTE=["fische/",""],BILDFEHLT=new Set();let BILDOK=0;
 const bildPfad=(art,i)=>BILDORTE[Math.floor(i/BILDENDUNGEN.length)]+encodeURIComponent(art)+"."+BILDENDUNGEN[i%BILDENDUNGEN.length];
-function fischBild(art){
+/* Reihenfolge: kurzer Loop fische/<Name>.webm bzw. .mp4  ->  Foto fische/<Name>.jpeg (usw.)  ->  Zeichnung */
+const REDUZIERT=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);   // dann Loop nicht abspielen (erstes Bild bleibt stehen)
+function fischBildFoto(art){
   return`<img class="fotofisch" src="${bildPfad(art,0)}" alt="${esc(fn(art))}" data-art="${esc(art)}" data-i="0" onload="BILDOK++;bildStatus()" onerror="fischFehlt(this)">`;
 }
+function fischBild(art){
+  const p="fische/"+encodeURIComponent(art),z=REDUZIERT?"#t=0.1":"";
+  return`<video class="fotofisch" ${REDUZIERT?"":"autoplay loop "}muted playsinline preload="auto" aria-label="${esc(fn(art))}" data-art="${esc(art)}" onloadeddata="BILDOK++;bildStatus()"><source src="${p}.webm${z}" type="video/webm"><source src="${p}.mp4${z}" type="video/mp4" onerror="videoFehlt(this.parentNode)"></video>`;
+}
+function videoFehlt(v){const d=document.createElement("div");d.innerHTML=fischBildFoto(v.dataset.art);v.replaceWith(d.firstElementChild)}
+function videosStarten(el){el.querySelectorAll("video").forEach(v=>{v.muted=true;if(!REDUZIERT)v.play().catch(()=>{})})}
 function fischFehlt(img){
   const i=+img.dataset.i+1,art=img.dataset.art;
   if(i<BILDENDUNGEN.length*BILDORTE.length){img.dataset.i=i;img.src=bildPfad(art,i);return}
@@ -471,7 +479,7 @@ function steckbriefe(){
     <h4>${t("h_wetter")}</h4><div class="sbwet">${we[0]?esc(wn(we[0].v)):"–"} · ${t("windFmt",{x:nm})}</div>
     <h4>${t("h_koeder")}</h4>${kd.length?`<ol>${kd.map(r=>`<li>${esc(r.v)}${perlenZu(L,r.v)} <span class="mut">${pct(r)}</span></li>`).join("")}</ol>`:`<div class="mut">${t("keineDaten")}</div>`}
   </div></article>`;
-  bildStatus();
+  videosStarten(el);bildStatus();
 }
 
 /* ---------- Darstellungsmenü (rechts) ---------- */
