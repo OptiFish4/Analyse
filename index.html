@@ -458,7 +458,7 @@ function steckbriefe(){
   const art=$("fFisch").value;
   if(!art){el.innerHTML=`<div class="leer">${t("sb_waehlen")}</div>`;$("sbStatus").textContent="";return}
   const L=ALLE.filter(x=>x.fisch===art);
-  const pct=r=>`${nz(r.c,"fisch")} (${fmt(r.c/r.n*100,0)} %)`;
+  const pct=r=>nz(r.c,"fisch");
   const kgp=L.filter(x=>x.gewicht_g>0&&x.silber!=null).map(x=>x.silber/(x.gewicht_g/1000));
   const ekp=L.filter(x=>x.gewicht_g>0&&x.ep>0).map(x=>x.ep/(x.gewicht_g/1000));
   const gw=L.map(x=>x.gewicht_g).filter(v=>v>0);
