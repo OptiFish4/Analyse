@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OptiFish4 – Admin</title>
+<link rel="icon" href="optifish4-logo.svg">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--navy:#0a2540;--ocean:#1b6ca8;--aqua:#2ec4b6;--signal:#ff5a1f;--bg:#f2f6fa;--surf:#fff;--tx:#14233a;--tx2:#5b6b80;--grid:#e3eaf1;--line:#d3dde8;--rot:#c0392b;--rotbg:#fdecea;--ora:#b25e00;--orabg:#fff3e0;--grau:#5b6b80;--graubg:#eef2f6;--ok:#1e8e5a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ocean:#4a9ad8;--bg:#0b1624;--surf:#112135;--tx:#e8eff7;--tx2:#8fa3ba;--grid:#1d3149;--line:#27405c;--rot:#ff8a7a;--rotbg:#3a1a1a;--ora:#e0a040;--orabg:#3a2a10;--graubg:#1a2b40;--ok:#4cc38a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header.kopf{background:var(--navy);color:#fff;border-bottom:3px solid var(--signal)}
+.kopfinnen{max-width:1400px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.logo svg{width:40px;height:40px;border-radius:10px}
+.wort{font-size:24px;letter-spacing:-.02em;line-height:1;font-weight:300}.wort b{font-weight:800}.wort i{font-style:normal;font-weight:800;color:var(--signal)}
+.claim{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9fc3e4;margin-top:3px}
+.nutzer{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:#9fc3e4}
+main{max-width:1400px;margin:auto;padding:14px 20px 40px}
+h2{font-size:16px;margin:0 0 6px}h3{font-size:14px;margin:12px 0 4px}
+.sub,.mut{color:var(--tx2);font-size:12px}
+select,input,button,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover{border-color:var(--ocean)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button.pri:hover{background:var(--ocean)}
+button.gefahr{color:var(--rot);border-color:var(--rot)}button.gefahr:hover{background:var(--rotbg)}
+button.ok{color:var(--ok);border-color:var(--ok)}button:disabled{opacity:.5;cursor:default}
+select:focus,input:focus,button:focus-visible,textarea:focus{outline:2px solid var(--aqua);outline-offset:1px}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.login{max-width:380px;margin:50px auto}.login label{display:block;margin:8px 0 2px;font-size:12px;color:var(--tx2)}.login input{width:100%}
+.login .fehler{color:var(--rot);margin-top:8px;min-height:1.4em}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+nav.tabs button{border-radius:8px 8px 0 0;border-bottom:3px solid transparent;background:transparent;padding:8px 14px}
+nav.tabs button.an{background:var(--surf);border-color:var(--line);border-bottom-color:var(--signal);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer}
+.chip.an{background:var(--navy);color:#fff;border-color:var(--navy)}
+.leiste{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:6px 0 10px}
+.leiste label{display:flex;flex-direction:column;font-size:11px;color:var(--tx2);gap:2px}
+.leiste label.h{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--tx)}
+.fall{background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--grau);border-radius:8px;padding:10px 14px;margin:8px 0}
+.fall.hoch{border-left-color:var(--rot)}.fall.mittel{border-left-color:var(--ora)}
+.fall .kopfz{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.fall .kopfz b{font-size:15px}
+.gruende{margin:6px 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.gr{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;background:var(--graubg);color:var(--grau)}
+.gr.hoch{background:var(--rotbg);color:var(--rot)}.gr.mittel{background:var(--orabg);color:var(--ora)}
+.aktionen{display:flex;flex-wrap:wrap;gap:6px}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--tx2);font-weight:600;position:sticky;top:0;background:var(--surf)}
+th:first-child,td:first-child,td.l,th.l{text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:var(--graubg)}
+.scroll{overflow:auto;max-height:70vh}
+.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--grau)}.punkt.hoch{background:var(--rot)}.punkt.mittel{background:var(--ora)}
+.seiten{display:flex;gap:8px;align-items:center;margin:10px 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--tx);padding:0;max-width:760px;width:calc(100% - 24px)}
+dialog::backdrop{background:#0008}
+dialog form{padding:16px 18px}dialog h2{margin-bottom:2px}
+.felder{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px;margin:10px 0}
+.felder label{display:flex;flex-direction:column;font-size:11px;color:var(--tx2);gap:2px}.felder input,.felder select{width:100%}
+.felder .breit{grid-column:1/-1}
+.info{font-size:12px;color:var(--tx2);background:var(--graubg);border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all}
+.meld{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:99;max-width:380px}
+.meld.fehler{background:var(--rot);color:#fff}
+.dlgfuss{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.diff{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.verborgen{display:none!important}
+</style>
+</head>
+<body>
+<header class="kopf"><div class="kopfinnen">
+ <a class="logo" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a2540"/><path d="M0 47c8-5 14-5 22 0s14 5 21 0 14-5 21 0v17H0z" fill="#12395e"/><path d="M10 34c7-10 20-12 31-3 2 1.6 3.6 3 5 4.2l8-7v20l-8-7c-1.4 1.2-3 2.6-5 4.2-11 9-24 7-31-3z" fill="#fff"/><circle cx="18" cy="32" r="2.6" fill="#ff5a1f"/><path d="M27 24v-4M33 24v-8M39 24v-12M45 24v-16" stroke="#2ec4b6" stroke-width="3.2" stroke-linecap="round"/></svg>
+ <div><div class="wort">Opti<b>Fish</b><i>4</i></div><div class="claim">Admin-Bereich</div></div></a>
+ <div class="nutzer verborgen" id="nutzer"><span id="mail"></span><button id="btnNeu">Neu laden</button><button id="btnAus">Abmelden</button></div>
+</div></header>
+<main>
+
+<section id="loginBox" class="box login">
+ <h2>Anmelden</h2>
+ <div class="sub">Nur für den Administrator. Zum Anmelden wird das Passwort deines Supabase-Benutzers gebraucht. Es wird nur an Supabase gesendet und nicht gespeichert.</div>
+ <form id="loginForm" autocomplete="on">
+  <label for="lMail">E-Mail</label><input id="lMail" type="email" autocomplete="username" required>
+  <label for="lPw">Passwort</label><input id="lPw" type="password" autocomplete="current-password" required>
+  <div class="aktionen" style="margin-top:12px"><button class="pri" id="lGo" type="submit">Anmelden</button></div>
+  <div class="fehler" id="lFehler" role="alert"></div>
+ </form>
+</section>
+
+<section id="app" class="verborgen">
+ <nav class="tabs" id="tabs">
+  <button data-t="pruef" class="an">Prüfen <span id="zPruef" class="mut"></span></button>
+  <button data-t="faenge">Alle Fänge</button>
+  <button data-t="protokoll">Protokoll</button>
+  <button data-t="export">Sicherung</button>
+ </nav>
+
+ <div id="t_pruef">
+  <div class="box">
+   <h2>Unplausible Einträge</h2>
+   <div class="sub">Die Regeln vergleichen jeden Fang mit den anderen Fängen derselben Fischart (Gewicht, Silber je kg, EP je kg, Gewicht zu Länge) und prüfen Pflichtfelder, Koordinaten, Zeiten und Hinweise des Tools. „In Ordnung“ merkt sich, dass du den Fang geprüft hast.</div>
+   <div class="chips" id="regelChips"></div>
+   <div class="leiste">
+    <label class="h"><input type="checkbox" id="pNiedrig"> auch kleine Hinweise (fehlende Position, Tiefe …)</label>
+    <label class="h"><input type="checkbox" id="pGeprueft"> auch schon geprüfte</label>
+    <label>Fischart<select id="pFisch"></select></label>
+    <span class="mut" id="pAnzahl"></span>
+   </div>
+   <div id="pListe"></div>
+   <div class="seiten"><button id="pZurueck">‹ zurück</button><span id="pSeite" class="mut"></span><button id="pWeiter">weiter ›</button></div>
+  </div>
+ </div>
+
+ <div id="t_faenge" class="verborgen">
+  <div class="box">
+   <h2>Alle Fänge</h2>
+   <div class="leiste">
+    <label>Suche<input id="fSuche" placeholder="Art, Köder, Montage, Ordner …"></label>
+    <label>Von<input type="date" id="fVon"></label><label>Bis<input type="date" id="fBis"></label>
+    <label class="h"><input type="checkbox" id="fNurAuff"> nur auffällige</label>
+    <span class="mut" id="fAnzahl"></span>
+   </div>
+   <div class="scroll"><table id="fTab"></table></div>
+   <div class="seiten"><button id="fZurueck">‹ zurück</button><span id="fSeite" class="mut"></span><button id="fWeiter">weiter ›</button></div>
+  </div>
+ </div>
+
+ <div id="t_protokoll" class="verborgen">
+  <div class="box"><h2>Protokoll</h2>
+   <div class="sub">Jede Änderung und Löschung aus diesem Bereich. „Rückgängig“ setzt den alten Wert wieder ein bzw. stellt den gelöschten Fang wieder her. Es werden die letzten 300 Einträge gezeigt.</div>
+   <div class="scroll"><table id="lTab"></table></div></div>
+ </div>
+
+ <div id="t_export" class="verborgen">
+  <div class="box"><h2>Sicherung</h2>
+   <div class="sub">Lädt alle Fänge aus der Datenbank als Datei auf deinen Computer. Das ist deine Rückfallebene, falls bei Supabase etwas schiefgeht.</div>
+   <div class="aktionen" style="margin-top:10px"><button id="exCsv">Als CSV (Excel) speichern</button><button id="exJson">Als JSON speichern</button></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+ <h2 id="dTitel">Fang bearbeiten</h2>
+ <div class="info" id="dInfo"></div>
+ <ul class="gruende" id="dGruende"></ul>
+ <div class="felder" id="dFelder"></div>
+ <div class="dlgfuss">
+  <button type="button" class="gefahr" id="dLoeschen">Löschen …</button>
+  <span style="flex:1"></span>
+  <button type="button" id="dAbbruch">Abbrechen</button>
+  <button type="button" class="ok" id="dOk">In Ordnung (ohne Änderung)</button>
+  <button type="submit" class="pri" id="dSpeichern">Speichern</button>
+ </div>
+</form></dialog>
+
+<dialog id="dlgFrage"><form method="dialog" style="padding:16px 18px">
+ <h2 id="qTitel">Sicher?</h2><div id="qText" class="sub" style="margin:6px 0 10px"></div>
+ <div class="dlgfuss"><button type="button" id="qNein">Abbrechen</button><button type="button" class="gefahr" id="qJa">Ja, löschen</button></div>
+</form></dialog>
+<datalist id="dlFisch"></datalist><datalist id="dlKoeder"></datalist><datalist id="dlMontage"></datalist>
+
+<script>
+"use strict";
+const CFG=window.RF4_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=0)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
+const gewichtText=g=>g>=1000?(g/1000).toFixed(2).replace(".",",")+" kg":Math.round(g)+" g";
+const zeitText=z=>z?new Date(z).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"medium"}):"–";
+function meld(t,fehler){const e=document.createElement("div");e.className="meld"+(fehler?" fehler":"");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),fehler?7000:3500)}
+
+/* ---------------- Anmeldung (Supabase Auth, nur der anon-Schlüssel; Schreiben erlaubt die Datenbank nur dem Admin) ---------------- */
+let SES=null;
+const SKEY="optifish4_admin_session";
+function sesLaden(){try{const s=JSON.parse(sessionStorage.getItem(SKEY)||"null");if(s&&s.refresh)return s}catch(_){}return null}
+function sesSpeichern(s){SES=s;try{s?sessionStorage.setItem(SKEY,JSON.stringify(s)):sessionStorage.removeItem(SKEY)}catch(_){}}
+async function authAnfrage(art,body){
+  const r=await fetch(`${CFG.url}/auth/v1/token?grant_type=${art}`,{method:"POST",headers:{apikey:CFG.anon,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||("HTTP "+r.status));
+  return{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(SES&&SES.email)||""};
+}
+async function token(){
+  if(!SES)throw new Error("Nicht angemeldet");
+  if(SES.exp-Date.now()<60000){sesSpeichern(await authAnfrage("refresh_token",{refresh_token:SES.refresh}))}
+  return SES.access;
+}
+async function api(methode,pfad,body,prefer){
+  const h={apikey:CFG.anon,Authorization:"Bearer "+await token(),"Content-Type":"application/json"};
+  if(prefer)h.Prefer=prefer;
+  const r=await fetch(`${CFG.url}/rest/v1/${pfad}`,{method:methode,headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+  if(r.status===401||r.status===403){
+    const t=await r.text();
+    throw new Error(r.status===401?"Anmeldung abgelaufen – bitte neu anmelden.":"Keine Berechtigung (ist schema_admin.sql ausgeführt und die E-Mail eingetragen?) "+t.slice(0,120));
+  }
+  if(!r.ok)throw new Error("HTTP "+r.status+" "+(await r.text()).slice(0,200));
+  return r.status===204?null:r.json().catch(()=>null);
+}
+async function holenAlle(tabelle,ordnung){
+  const out=[];for(let von=0;;von+=1000){const t=await api("GET",`${tabelle}?select=*&order=${ordnung}&limit=1000&offset=${von}`);out.push(...t);if(t.length<1000)break}return out;
+}
+
+/* ---------------- Plausibilitätsregeln ---------------- */
+const REGELN={
+  fisch_fehlt:["Fischart fehlt","hoch"],gewicht_fehlt:["Gewicht fehlt","hoch"],zeit_fehlt:["Zeit fehlt","hoch"],zeit_zukunft:["Zeit liegt in der Zukunft","hoch"],
+  gewicht_ausr:["Gewicht ungewöhnlich für die Art","mittel"],silber_ausr:["Silber je kg ungewöhnlich","mittel"],ep_ausr:["EP je kg ungewöhnlich","mittel"],laenge_ausr:["Gewicht passt nicht zur Länge","mittel"],
+  koord_ung:["Koordinaten ungültig","mittel"],tiefe_ung:["Tiefe ungültig","mittel"],temp_ung:["Temperatur ungültig","mittel"],stunde_ung:["Spielzeit ungültig","mittel"],
+  zeiten_ung:["Biss-/Landezeit widersprüchlich","mittel"],doppelt:["Mögliches Doppel","mittel"],tool_warn:["Warnung des Tools","mittel"],
+  ep_fehlt:["EP fehlen","niedrig"],silber_fehlt:["Silber fehlt","niedrig"],pos_fehlt:["Position fehlt","niedrig"],pos_unsicher:["Position unsicher","niedrig"],tool_hinweis:["Hinweis des Tools","niedrig"]
+};
+const median=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function robust(werte){const m=median(werte),mad=median(werte.map(v=>Math.abs(v-m)));return{m,mad,n:werte.length}}
+const laengeCm=t=>{const m=/(\d+(?:[.,]\d+)?)/.exec(t||"");return m?+m[1].replace(",","."):null};
+function plausibilitaet(ROWS){
+  const f=[]; // je Fang: Liste {r:regel,t:text}
+  const proArt=new Map();ROWS.forEach(x=>{if(x.fisch)(proArt.get(x.fisch)||proArt.set(x.fisch,[]).get(x.fisch)).push(x)});
+  const MIN_N=8,Z=4;
+  const stat=(liste,wert,boden)=>{const w=liste.map(wert).filter(v=>v!=null&&isFinite(v));if(w.length<MIN_N)return null;const s=robust(w);s.skala=Math.max(1.4826*s.mad,boden);return s};
+  const ST=new Map();
+  proArt.forEach((l,art)=>{
+    const ok=l.filter(x=>x.gewicht_g>0);
+    ST.set(art,{
+      g:stat(ok,x=>Math.log(x.gewicht_g),.25),
+      s:stat(ok.filter(x=>x.silber>0&&!x.silber_ungenau),x=>Math.log(x.silber/(x.gewicht_g/1000)),.3),
+      e:stat(ok.filter(x=>x.ep>0),x=>Math.log(x.ep/(x.gewicht_g/1000)),.3),
+      l:stat(ok.filter(x=>laengeCm(x.laenge)>0),x=>Math.log(x.gewicht_g/Math.pow(laengeCm(x.laenge),3)),.25)});
+  });
+  const sort=ROWS.slice().filter(x=>x.zeit&&x.fisch).sort((a,b)=>new Date(a.zeit)-new Date(b.zeit));
+  const doppel=new Set();
+  for(let i=1;i<sort.length;i++){const a=sort[i-1],b=sort[i];if(a.fisch===b.fisch&&a.gewicht_g===b.gewicht_g&&Math.abs(new Date(b.zeit)-new Date(a.zeit))<20000){doppel.add(a.id);doppel.add(b.id)}}
+  const jetzt=Date.now();
+  for(const x of ROWS){
+    const g=[];const add=(r,t)=>g.push({r,t});
+    if(!x.fisch)add("fisch_fehlt","Keine Fischart eingetragen.");
+    if(!(x.gewicht_g>0))add("gewicht_fehlt","Kein gültiges Gewicht.");
+    if(!x.zeit)add("zeit_fehlt","Keine Fangzeit.");else if(new Date(x.zeit)>jetzt+300000)add("zeit_zukunft","Fangzeit liegt in der Zukunft: "+zeitText(x.zeit));
+    const s=ST.get(x.fisch);
+    if(s&&x.gewicht_g>0){
+      const ab=(st,wert,tag,einheit)=>{if(!st)return null;const z=Math.abs(wert-st.m)/st.skala;if(z<=Z)return null;return{z,faktor:Math.exp(wert-st.m)}};
+      let a=ab(s.g,Math.log(x.gewicht_g));
+      if(a)add("gewicht_ausr",`Gewicht ${gewichtText(x.gewicht_g)} ist ${fmt(a.faktor,a.faktor<1?2:1)}× der Median dieser Art (${gewichtText(Math.exp(s.g.m))}, ${s.g.n} Fänge).`);
+      if(x.silber>0&&!x.silber_ungenau&&(a=ab(s.s,Math.log(x.silber/(x.gewicht_g/1000)))))add("silber_ausr",`Silber je kg ${fmt(x.silber/(x.gewicht_g/1000),0)} ist ${fmt(a.faktor,a.faktor<1?2:1)}× der Median (${fmt(Math.exp(s.s.m),0)}).`);
+      if(x.ep>0&&(a=ab(s.e,Math.log(x.ep/(x.gewicht_g/1000)))))add("ep_ausr",`EP je kg ${fmt(x.ep/(x.gewicht_g/1000),0)} ist ${fmt(a.faktor,a.faktor<1?2:1)}× der Median (${fmt(Math.exp(s.e.m),0)}).`);
+      const L=laengeCm(x.laenge);
+      if(L>0&&(a=ab(s.l,Math.log(x.gewicht_g/Math.pow(L,3)))))add("laenge_ausr",`${gewichtText(x.gewicht_g)} bei ${fmt(L,0)} cm passt nicht zu den anderen Fängen dieser Art (Verhältnis ${fmt(a.faktor,2)}× vom Median).`);
+    }
+    if(x.koordinaten){const m=/^\s*(\d{1,4})\s*:\s*(\d{1,4})\s*$/.exec(x.koordinaten);if(!m||+m[1]>999||+m[2]>999)add("koord_ung","Koordinaten „"+x.koordinaten+"“ sind keine gültige Position (erwartet x:y, 0–999).")}
+    if(x.tiefe_m!=null&&(x.tiefe_m<0||x.tiefe_m>1000))add("tiefe_ung","Tiefe "+fmt(x.tiefe_m,0)+" m ist unwahrscheinlich.");
+    if(x.temperatur!=null&&(x.temperatur<-30||x.temperatur>45))add("temp_ung","Temperatur "+fmt(x.temperatur,1)+" ° ist unwahrscheinlich.");
+    if(x.stunde!=null&&(x.stunde<0||x.stunde>23))add("stunde_ung","Spielzeit-Stunde "+x.stunde+" ist ungültig.");
+    if(x.biss_zeit&&x.lande_zeit){const d=(new Date(x.lande_zeit)-new Date(x.biss_zeit))/1000;if(d<0||d>300)add("zeiten_ung","Drillzeit "+fmt(d,0)+" s (Biss "+zeitText(x.biss_zeit)+").")}
+    if(x.biss_zeit&&x.bereit_zeit&&new Date(x.biss_zeit)<new Date(x.bereit_zeit))add("zeiten_ung","Biss liegt vor dem Ende der letzten Landung.");
+    if(doppel.has(x.id))add("doppelt","Gleiche Art und gleiches Gewicht innerhalb von 20 Sekunden – mögliches Doppel.");
+    const h=x.hinweis||"";
+    if(/unplausibel/i.test(h))add("tool_warn","Das Tool hat gewarnt: "+h.split(";").filter(t=>/unplausibel/i.test(t)).join("; ").trim());
+    if(x.ep==null)add("ep_fehlt","Keine EP gelesen.");
+    if(x.silber==null)add("silber_fehlt","Kein Silberwert.");
+    if(x.position==null)add("pos_fehlt","Keine Position (1–4).");
+    else if(x.position_quelle==="auto"&&x.sicherheit!=null&&x.sicherheit<.5)add("pos_unsicher","Position automatisch mit nur "+fmt(x.sicherheit*100,0)+" % Sicherheit erkannt.");
+    const th=h.split(";").map(t=>t.trim()).filter(t=>t&&!/unplausibel|position automatisch|silber:ungenau/i.test(t));
+    if(th.length)add("tool_hinweis","Hinweis des Tools: "+th.join("; "));
+    x._g=g;x._sev=g.some(q=>REGELN[q.r][1]==="hoch")?"hoch":g.some(q=>REGELN[q.r][1]==="mittel")?"mittel":g.length?"niedrig":"";
+  }
+}
+
+/* ---------------- Zustand ---------------- */
+let ROWS=[],LOG=[];
+const FELDER=[ // [Feld, Beschriftung, Typ, breit]
+ ["fisch","Fischart","text"],["gewicht_g","Gewicht (g)","number"],["laenge","Länge (Text, z. B. 56 cm)","text"],["kategorie","Kategorie","text"],
+ ["ep","EP","number"],["silber","Silber","number"],["position","Position","pos"],["tiefe_m","Tiefe (m)","number"],
+ ["koordinaten","Koordinaten (x:y)","text"],["wetter","Wetter","text"],["wind","Wind","text"],["temperatur","Temperatur","number"],
+ ["koeder","Köder","text"],["montage","Montage","text"],["hinweis","Hinweis (Tool)","text",1],["pruefnotiz","Meine Notiz","text",1]];
+const gefiltertP=()=>{
+  const sev=$("pNiedrig").checked?["hoch","mittel","niedrig"]:["hoch","mittel"];
+  const reg=AKTREGEL,fi=$("pFisch").value,gp=$("pGeprueft").checked;
+  return ROWS.filter(x=>x._g.length&&(gp||!x.geprueft)&&(!fi||x.fisch===fi)).map(x=>({x,g:x._g.filter(q=>sev.includes(REGELN[q.r][1])&&(!reg||q.r===reg))})).filter(o=>o.g.length)
+    .sort((a,b)=>{const r={hoch:0,mittel:1,niedrig:2};return r[a.x._sev]-r[b.x._sev]||new Date(b.x.zeit||0)-new Date(a.x.zeit||0)});
+};
+let AKTREGEL="",PSEITE=0,FSEITE=0;const PRO=20,FPRO=50;
+function tabelleZeile(x){return x}
+
+function kopfZeile(x){return `<b>${esc(x.fisch||"?")}</b> <span>${x.gewicht_g>0?gewichtText(x.gewicht_g):"–"}</span> <span class="mut">EP ${fmt(x.ep)} · Silber ${fmt(x.silber,1)}${x.silber_ungenau?" ≈":""} · Pos ${x.position||"–"} · ${esc(x.koeder||"")}</span> <span class="mut">${zeitText(x.zeit)}</span>`}
+
+function zeichnenPruef(){
+  const alle=gefiltertP();
+  const zahl={};ROWS.forEach(x=>{if(!x.geprueft||$("pGeprueft").checked)x._g.forEach(q=>{const s=REGELN[q.r][1];if(s!=="niedrig"||$("pNiedrig").checked)zahl[q.r]=(zahl[q.r]||0)+1})});
+  const order=Object.keys(zahl).sort((a,b)=>["hoch","mittel","niedrig"].indexOf(REGELN[a][1])-["hoch","mittel","niedrig"].indexOf(REGELN[b][1])||zahl[b]-zahl[a]);
+  $("regelChips").innerHTML=`<span class="chip${AKTREGEL?"":" an"}" data-r="">Alle (${alle.length})</span>`+order.map(r=>`<span class="chip${AKTREGEL===r?" an":""}" data-r="${r}">${esc(REGELN[r][0])} (${zahl[r]})</span>`).join("");
+  $("regelChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{AKTREGEL=c.dataset.r;PSEITE=0;zeichnenPruef()});
+  const seiten=Math.max(1,Math.ceil(alle.length/PRO));PSEITE=Math.min(PSEITE,seiten-1);
+  $("pAnzahl").textContent=alle.length+" Fänge zu prüfen";
+  const offen=ROWS.filter(x=>(x._sev==="hoch"||x._sev==="mittel")&&!x.geprueft).length;
+  $("zPruef").textContent=offen?`(${offen})`:"";
+  $("pListe").innerHTML=alle.slice(PSEITE*PRO,(PSEITE+1)*PRO).map(({x,g})=>`<div class="fall ${x._sev}" data-id="${esc(x.id)}">
+    <div class="kopfz">${kopfZeile(x)}${x.geprueft?` <span class="gr">geprüft ${new Date(x.geprueft).toLocaleDateString("de-DE")}</span>`:""}</div>
+    <ul class="gruende">${g.map(q=>`<li><span class="gr ${REGELN[q.r][1]}">${esc(REGELN[q.r][0])}</span> ${esc(q.t)}</li>`).join("")}</ul>
+    <div class="aktionen"><button data-a="edit" class="pri">Bearbeiten</button><button data-a="ok" class="ok">In Ordnung</button><button data-a="del" class="gefahr">Löschen …</button></div></div>`).join("")||`<div class="mut" style="padding:14px 0">Nichts zu prüfen. 🎣</div>`;
+  $("pSeite").textContent=`Seite ${PSEITE+1} von ${seiten}`;$("pZurueck").disabled=PSEITE<=0;$("pWeiter").disabled=PSEITE>=seiten-1;
+  $("pListe").querySelectorAll(".fall").forEach(el=>{const x=ROWS.find(r=>r.id===el.dataset.id);
+    el.querySelector('[data-a="edit"]').onclick=()=>oeffnen(x);
+    el.querySelector('[data-a="ok"]').onclick=()=>pruefen(x);
+    el.querySelector('[data-a="del"]').onclick=()=>loeschenFrage(x)});
+}
+function zeichnenFaenge(){
+  const q=$("fSuche").value.trim().toLowerCase(),von=$("fVon").value,bis=$("fBis").value,auf=$("fNurAuff").checked;
+  const l=ROWS.filter(x=>{
+    if(auf&&!(x._sev==="hoch"||x._sev==="mittel"))return false;
+    const tag=x.zeit?new Date(x.zeit).toLocaleDateString("sv-SE"):"";if(von&&tag<von)return false;if(bis&&tag>bis)return false;
+    if(q&&![x.fisch,x.koeder,x.montage,x.ordner,x.hinweis,x.pruefnotiz].some(v=>v&&String(v).toLowerCase().includes(q)))return false;return true});
+  const seiten=Math.max(1,Math.ceil(l.length/FPRO));FSEITE=Math.min(FSEITE,seiten-1);
+  $("fAnzahl").textContent=l.length+" Fänge";
+  $("fTab").innerHTML=`<thead><tr><th>Zeit</th><th class="l">Fischart</th><th>Gewicht</th><th>EP</th><th>Silber</th><th>Pos.</th><th>Tiefe</th><th class="l">Köder</th><th class="l">Montage</th><th class="l">Prüfung</th></tr></thead><tbody>`+
+   l.slice(FSEITE*FPRO,(FSEITE+1)*FPRO).map(x=>`<tr data-id="${esc(x.id)}"><td>${zeitText(x.zeit)}</td><td class="l">${esc(x.fisch||"?")}</td><td>${x.gewicht_g>0?gewichtText(x.gewicht_g):"–"}</td><td>${fmt(x.ep)}</td><td>${fmt(x.silber,1)}</td><td>${x.position||"–"}</td><td>${fmt(x.tiefe_m,0)}</td><td class="l">${esc(x.koeder||"")}</td><td class="l">${esc(x.montage||"")}</td>
+    <td class="l">${x._sev?`<span class="punkt ${x._sev}"></span>${x._g.length}`:""}${x.geprueft?" ✓":""}</td></tr>`).join("")+`</tbody>`;
+  $("fSeite").textContent=`Seite ${FSEITE+1} von ${seiten}`;$("fZurueck").disabled=FSEITE<=0;$("fWeiter").disabled=FSEITE>=seiten-1;
+  $("fTab").querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>oeffnen(ROWS.find(r=>r.id===tr.dataset.id)));
+}
+function zeichnenLog(){
+  $("lTab").innerHTML=`<thead><tr><th>Zeit</th><th class="l">Aktion</th><th class="l">Fang</th><th class="l">Feld</th><th class="l">Alt</th><th class="l">Neu</th><th></th></tr></thead><tbody>`+
+   LOG.map(e=>`<tr style="cursor:default" data-lid="${e.id}"><td>${zeitText(e.zeit)}</td><td class="l">${esc(e.aktion)}</td><td class="l" title="${esc(e.fang_id)}">${esc((e.fang_id||"").split("|").pop())}</td><td class="l">${esc(e.feld||"")}</td>
+   <td class="l diff">${esc(kurz(e.alt))}</td><td class="l diff">${esc(kurz(e.neu))}</td><td>${e.aktion==="aendern"||e.aktion==="loeschen"?`<button data-u="${e.id}">Rückgängig</button>`:""}</td></tr>`).join("")+`</tbody>`;
+  $("lTab").querySelectorAll("button[data-u]").forEach(b=>b.onclick=()=>rueckgaengig(LOG.find(e=>String(e.id)===b.dataset.u)));
+}
+const kurz=v=>{if(v==null)return"";const s=typeof v==="object"?JSON.stringify(v):String(v);return s.length>70?s.slice(0,67)+"…":s};
+function listenAktualisieren(){
+  plausibilitaet(ROWS);
+  const arten=[...new Set(ROWS.map(x=>x.fisch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  const sel=$("pFisch").value;$("pFisch").innerHTML=`<option value="">alle</option>`+arten.map(a=>`<option>${esc(a)}</option>`).join("");$("pFisch").value=sel;
+  $("dlFisch").innerHTML=arten.map(a=>`<option value="${esc(a)}">`).join("");
+  $("dlKoeder").innerHTML=[...new Set(ROWS.map(x=>x.koeder).filter(Boolean))].sort().map(a=>`<option value="${esc(a)}">`).join("");
+  $("dlMontage").innerHTML=[...new Set(ROWS.map(x=>x.montage).filter(Boolean))].sort().map(a=>`<option value="${esc(a)}">`).join("");
+  zeichnenPruef();zeichnenFaenge();
+}
+
+/* ---------------- Bearbeiten ---------------- */
+let AKT=null;
+function oeffnen(x){
+  AKT=x;
+  $("dTitel").textContent="Fang bearbeiten";
+  $("dInfo").innerHTML=`ID: ${esc(x.id)}<br>Fangzeit ${zeitText(x.zeit)} · Spielzeit ${esc(x.spielzeit||"–")}${x.biss_zeit?` · Biss ${zeitText(x.biss_zeit)}`:""}${x.lande_zeit?` · Landung ${zeitText(x.lande_zeit)}`:""}`;
+  $("dGruende").innerHTML=x._g.map(q=>`<li><span class="gr ${REGELN[q.r][1]}">${esc(REGELN[q.r][0])}</span> ${esc(q.t)}</li>`).join("");
+  $("dFelder").innerHTML=FELDER.map(([f,b,typ,breit])=>{
+    const v=x[f]==null?"":x[f];
+    if(typ==="pos")return`<label>${b}<select name="${f}"><option value="">–</option>${[1,2,3,4].map(p=>`<option value="${p}"${+v===p?" selected":""}>${p}</option>`).join("")}</select></label>`;
+    const li=f==="fisch"?' list="dlFisch"':f==="koeder"?' list="dlKoeder"':f==="montage"?' list="dlMontage"':"";
+    return`<label class="${breit?"breit":""}">${b}<input name="${f}" type="${typ==="number"?"number":"text"}"${typ==="number"?' step="any"':""}${li} value="${esc(v)}"></label>`}).join("");
+  $("dlg").showModal();
+}
+function formWerte(){
+  const neu={};
+  for(const [f,,typ] of FELDER){
+    const el=$("dFelder").querySelector(`[name="${f}"]`);let v=el.value.trim();
+    if(typ==="number"||typ==="pos"){v=v===""?null:Number(v.replace(",","."));if(v!=null&&!isFinite(v))throw new Error(`„${f}“ ist keine Zahl.`)}
+    else v=v===""?null:v;
+    if(f==="position"&&v!=null&&![1,2,3,4].includes(v))throw new Error("Position muss 1 bis 4 sein.");
+    neu[f]=v;
+  }
+  return neu;
+}
+async function protokoll(eintraege){
+  if(!eintraege.length)return;
+  const r=await api("POST","aenderungen",eintraege,"return=representation");
+  if(Array.isArray(r))LOG=[...r.reverse(),...LOG].slice(0,300);
+}
+async function speichern(x,ohneAenderung){
+  let neu={};
+  if(!ohneAenderung){
+    const w=formWerte(),diff={};
+    for(const f in w){const alt=x[f]==null||x[f]===""?null:x[f];if(w[f]!==alt)diff[f]=w[f]}
+    if(diff.gewicht_g!==undefined&&diff.gewicht_g!=null)diff.gewicht=gewichtText(diff.gewicht_g);
+    if(diff.gewicht_g===null){diff.gewicht=null}
+    if(diff.silber!==undefined)diff.silber_ungenau=false;       // von Hand bestätigter Wert
+    if(diff.position!==undefined){diff.position_quelle=diff.position==null?null:"manuell"}
+    if(diff.tiefe_m!==undefined)diff.tiefe=diff.tiefe_m==null?null:String(diff.tiefe_m);
+    neu=diff;
+  }
+  const jetzt=new Date().toISOString();
+  const patch={...neu,geprueft:jetzt};
+  const antwort=await api("PATCH",`faenge?id=eq.${encodeURIComponent(x.id)}`,patch,"return=representation");
+  if(!antwort||!antwort.length)throw new Error("Nichts geändert – hat die Datenbank das Schreiben abgelehnt?");
+  const log=[];
+  for(const f in neu)if(!["gewicht","tiefe","silber_ungenau","position_quelle"].includes(f)||false)log.push({fang_id:x.id,aktion:"aendern",feld:f,alt:x[f]==null?null:x[f],neu:neu[f]});
+  if(!log.length)log.push({fang_id:x.id,aktion:"geprueft",feld:null,alt:null,neu:null});
+  // Begleitfelder (Text, Quelle …) stehen mit im Eintrag, damit Rückgängig sie mitnimmt
+  for(const e of log){if(e.aktion==="aendern"){e.alt={wert:e.alt,begleit:begleit(x,e.feld,neu)}}}
+  Object.assign(x,antwort[0]);
+  await protokoll(log);
+}
+function begleit(x,feld,neu){ // alte Werte der abhängigen Felder
+  const b={};const d={gewicht_g:["gewicht"],silber:["silber_ungenau"],position:["position_quelle"],tiefe_m:["tiefe"]}[feld]||[];
+  d.forEach(k=>{b[k]=x[k]==null?null:x[k]});return b;
+}
+async function aktion(fn,erfolg){
+  try{await fn();listenAktualisieren();zeichnenLog();if(erfolg)meld(erfolg)}catch(e){meld(e.message,true)}
+}
+function pruefen(x){return aktion(()=>speichern(x,true),"Als geprüft gemerkt.")}
+function loeschenFrage(x){
+  $("qTitel").textContent="Fang löschen?";
+  $("qText").innerHTML=`${kopfZeile(x)}<br><br>Der Fang wird aus der Datenbank entfernt. Im Protokoll bleibt eine Kopie, über „Rückgängig“ kannst du ihn wiederherstellen.`;
+  $("dlgFrage").showModal();
+  $("qNein").onclick=()=>$("dlgFrage").close();
+  $("qJa").onclick=()=>{$("dlgFrage").close();$("dlg").close();aktion(async()=>{
+    const r=await api("DELETE",`faenge?id=eq.${encodeURIComponent(x.id)}`,undefined,"return=representation");
+    if(!r||!r.length)throw new Error("Nichts gelöscht – hat die Datenbank das Löschen abgelehnt?");
+    await protokoll([{fang_id:x.id,aktion:"loeschen",feld:null,alt:r[0],neu:null}]);
+    ROWS=ROWS.filter(q=>q.id!==x.id)},"Fang gelöscht (im Protokoll wiederherstellbar).")};
+}
+async function rueckgaengig(e){
+  if(!e)return;
+  await aktion(async()=>{
+    if(e.aktion==="loeschen"){
+      const row=e.alt;const r=await api("POST","faenge",[row],"resolution=merge-duplicates,return=representation");
+      if(r&&r[0]){ROWS=ROWS.filter(q=>q.id!==row.id);ROWS.push(r[0])}
+      await protokoll([{fang_id:e.fang_id,aktion:"wiederherstellen",feld:null,alt:null,neu:null}]);
+    }else{
+      const alt=e.alt&&typeof e.alt==="object"&&"wert" in e.alt?e.alt:{wert:e.alt,begleit:{}};
+      const patch={[e.feld]:alt.wert,...alt.begleit,geprueft:null};
+      const r=await api("PATCH",`faenge?id=eq.${encodeURIComponent(e.fang_id)}`,patch,"return=representation");
+      if(!r||!r.length)throw new Error("Fang nicht gefunden (inzwischen gelöscht?).");
+      const x=ROWS.find(q=>q.id===e.fang_id);if(x)Object.assign(x,r[0]);
+      await protokoll([{fang_id:e.fang_id,aktion:"rueckgaengig",feld:e.feld,alt:e.neu,neu:alt.wert}]);
+    }
+  },"Rückgängig gemacht.");
+}
+
+/* ---------------- Sicherung ---------------- */
+function datei(name,inhalt,typ){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([inhalt],{type:typ}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvExport(){
+  const sp=[...new Set(ROWS.flatMap(x=>Object.keys(x).filter(k=>!k.startsWith("_"))))];
+  const z=v=>{v=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  datei(`optifish4_faenge_${new Date().toISOString().slice(0,10)}.csv`,"\ufeff"+sp.join(";")+"\n"+ROWS.map(x=>sp.map(k=>z(x[k])).join(";")).join("\n"),"text/csv");
+}
+function jsonExport(){datei(`optifish4_faenge_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(ROWS.map(x=>{const o={...x};Object.keys(o).forEach(k=>{if(k.startsWith("_"))delete o[k]});return o}),null,1),"application/json")}
+
+/* ---------------- Start ---------------- */
+async function datenLaden(){
+  ROWS=await holenAlle("faenge","zeit.desc.nullslast");
+  try{LOG=(await api("GET","aenderungen?select=*&order=id.desc&limit=300"))||[]}catch(e){LOG=[];meld("Protokoll nicht lesbar: "+e.message,true)}
+  listenAktualisieren();zeichnenLog();
+}
+function zeigeApp(an){
+  $("loginBox").classList.toggle("verborgen",an);$("app").classList.toggle("verborgen",!an);$("nutzer").classList.toggle("verborgen",!an);
+  if(an)$("mail").textContent=SES.email||"";
+}
+async function start(){
+  if(!CFG.url||!CFG.anon){$("lFehler").textContent="config.js ist nicht ausgefüllt (url und anon).";return}
+  SES=sesLaden();
+  if(SES){try{await token();zeigeApp(true);await datenLaden();return}catch(e){sesSpeichern(null)}}
+  zeigeApp(false);
+}
+$("loginForm").onsubmit=async ev=>{
+  ev.preventDefault();$("lFehler").textContent="";$("lGo").disabled=true;
+  try{
+    const s=await authAnfrage("password",{email:$("lMail").value.trim(),password:$("lPw").value});
+    s.email=s.email||$("lMail").value.trim();sesSpeichern(s);$("lPw").value="";
+    zeigeApp(true);await datenLaden();
+  }catch(e){$("lFehler").textContent="Anmeldung fehlgeschlagen: "+e.message;sesSpeichern(null)}
+  $("lGo").disabled=false;
+};
+$("btnAus").onclick=()=>{sesSpeichern(null);ROWS=[];LOG=[];zeigeApp(false)};
+$("btnNeu").onclick=()=>aktion(datenLaden,"Neu geladen.");
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("an",x===b));
+  ["pruef","faenge","protokoll","export"].forEach(t=>$("t_"+t).classList.toggle("verborgen",t!==b.dataset.t))});
+["pNiedrig","pGeprueft","pFisch"].forEach(i=>$(i).onchange=()=>{PSEITE=0;zeichnenPruef()});
+["fSuche","fVon","fBis","fNurAuff"].forEach(i=>$(i).oninput=()=>{FSEITE=0;zeichnenFaenge()});
+$("pZurueck").onclick=()=>{PSEITE--;zeichnenPruef()};$("pWeiter").onclick=()=>{PSEITE++;zeichnenPruef()};
+$("fZurueck").onclick=()=>{FSEITE--;zeichnenFaenge()};$("fWeiter").onclick=()=>{FSEITE++;zeichnenFaenge()};
+$("dAbbruch").onclick=()=>$("dlg").close();
+$("dOk").onclick=()=>{$("dlg").close();pruefen(AKT)};
+$("dLoeschen").onclick=()=>loeschenFrage(AKT);
+$("dlgForm").onsubmit=ev=>{ev.preventDefault();const x=AKT;try{formWerte()}catch(e){meld(e.message,true);return}$("dlg").close();aktion(()=>speichern(x,false),"Gespeichert.")};
+$("exCsv").onclick=csvExport;$("exJson").onclick=jsonExport;
+start();
+</script>
+</body>
+</html>
