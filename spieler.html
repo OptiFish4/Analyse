@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiFish4 – Alle Spieler</title><meta name="theme-color" content="#0a2540">
+<link rel="stylesheet" href="konto.css"></head><body>
+<div id="kopf"></div>
+<main>
+<section class="karte">
+  <h1>Auswertung aller Spieler</h1>
+  <p class="note">Zusammengefasst aus den Fängen aller angemeldeten Spieler. Einzelne Fänge oder Personen sind nie zu erkennen. Eine Gruppe erscheint erst, wenn mindestens 20 Fänge von mindestens 3 Spielern vorliegen.</p>
+  <label for="art" style="max-width:340px">Fischart</label><select id="art" style="max-width:340px"></select>
+  <div class="meldung" id="m" role="status"></div>
+</section>
+<div id="inhalt"></div>
+</main>
+<div id="fuss"></div>
+<script src="config.js"></script>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script>
+"use strict";
+OPTI.seite("spieler");
+const CFG=window.RF4_CONFIG||{};const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const POS={1:"Pilker/Jig",2:"Unterer Beifänger",3:"Mittlerer Beifänger",4:"Oberer Beifänger"};
+const WET={sonne:"sonnig",wolke:"bewölkt",wolke_sonne:"wechselhaft",regen:"Regen",mond:"klare Nacht",wolke_mond:"bewölkte Nacht",nebel:"Nebel",gewitter:"Gewitter",schnee:"Schnee"};
+const ANSICHTEN=["gesamt_art","gesamt_art_position","gesamt_art_tiefe","gesamt_art_stunde","gesamt_art_wetter"];
+const D={};
+async function holen(v){
+  const r=await fetch(`${CFG.url}/rest/v1/${v}?select=*&limit=5000`,{headers:{apikey:CFG.anon,Authorization:"Bearer "+CFG.anon}});
+  if(!r.ok)throw new Error(v+": HTTP "+r.status);return r.json();
+}
+function zahl(x,n=0){return x==null?"–":Number(x).toLocaleString("de-DE",{maximumFractionDigits:n})}
+function balken(titel,zeilen,note){
+  if(!zeilen.length)return`<section class="karte"><h2>${titel}</h2><p class="note">Noch zu wenige Daten für diese Auswertung.</p></section>`;
+  const max=Math.max(...zeilen.map(z=>z.n));
+  return`<section class="karte"><h2>${titel}</h2>${note?`<p class="note">${note}</p>`:""}`+zeilen.map(z=>`<div class="balken"><span>${esc(z.l)}</span><span class="b" role="img" aria-label="${esc(z.l)}: ${z.n} Fänge"><i style="width:${Math.max(2,z.n/max*100)}%"></i></span><span>${zahl(z.n)} Fänge · ${z.s} Sp.</span></div>`).join("")+`</section>`;
+}
+function zeigen(){
+  const a=$("art").value,out=$("inhalt");if(!a){out.innerHTML="";return}
+  const g=D.gesamt_art.find(x=>x.fisch===a);
+  const f=v=>D[v].filter(x=>x.fisch===a);
+  let h=`<section class="karte"><h2>${esc(a)}</h2><div class="kpis">`
+    +`<div class="kpi"><b>${zahl(g.anzahl)}</b><span>Fänge</span></div><div class="kpi"><b>${zahl(g.spieler)}</b><span>Spieler</span></div>`
+    +`<div class="kpi"><b>${zahl(g.gewicht_mittel_g)} g</b><span>Ø Gewicht</span></div><div class="kpi"><b>${zahl(g.gewicht_max_g)} g</b><span>größter Fang</span></div>`
+    +`<div class="kpi"><b>${zahl(g.ep_mittel)}</b><span>Ø EP je Fang</span></div></div></section><div class="gitter">`;
+  h+=balken("Position",f("gesamt_art_position").sort((x,y)=>x.position-y.position).map(x=>({l:POS[x.position]||("Position "+x.position),n:+x.anzahl,s:x.spieler})));
+  h+=balken("Tiefe",f("gesamt_art_tiefe").sort((x,y)=>x.tiefe_von_m-y.tiefe_von_m).map(x=>({l:x.tiefe_von_m+"–"+(x.tiefe_von_m+9)+" m",n:+x.anzahl,s:x.spieler})));
+  h+=balken("Tageszeit (Spielzeit)",f("gesamt_art_stunde").sort((x,y)=>x.stunde-y.stunde).map(x=>({l:String(x.stunde).padStart(2,"0")+":00–"+String(x.stunde).padStart(2,"0")+":59",n:+x.anzahl,s:x.spieler})));
+  h+=balken("Wetter",f("gesamt_art_wetter").sort((x,y)=>y.anzahl-x.anzahl).map(x=>({l:WET[x.wetter]||x.wetter,n:+x.anzahl,s:x.spieler})));
+  out.innerHTML=h+"</div>";
+}
+async function start(){
+  if(!CFG.url||!CFG.anon){$("m").className="meldung info";$("m").textContent="Keine Datenbank eingetragen (config.js).";return}
+  try{
+    const r=await Promise.all(ANSICHTEN.map(holen));ANSICHTEN.forEach((v,i)=>D[v]=r[i]);
+    const arten=D.gesamt_art.map(x=>x.fisch).sort((x,y)=>x.localeCompare(y,"de"));
+    if(!arten.length){$("m").className="meldung info";$("m").textContent="Noch keine Fischart mit genug Daten (mindestens 20 Fänge von 3 Spielern). Sobald mehr Spieler dabei sind, erscheint hier die Auswertung.";return}
+    $("art").innerHTML=arten.map(a=>`<option>${esc(a)}</option>`).join("");$("art").onchange=zeigen;zeigen();
+  }catch(e){$("m").className="meldung fehler";$("m").textContent="Daten konnten nicht geladen werden: "+e.message}
+}
+start();
+</script></body></html>

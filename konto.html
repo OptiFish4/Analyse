@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiFish4 – Konto</title><meta name="theme-color" content="#0a2540"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="konto.css"></head><body>
+<div id="kopf"></div>
+<main>
+<section class="karte schmal" id="boxGast" hidden>
+  <div class="reiter" role="tablist"><button id="rAnm" class="an" type="button">Anmelden</button><button id="rReg" type="button">Registrieren</button></div>
+
+  <form id="fAnm" novalidate>
+    <h1>Anmelden</h1>
+    <label for="aMail">E-Mail-Adresse</label><input id="aMail" type="email" autocomplete="email" required>
+    <label for="aPw">Passwort</label><input id="aPw" type="password" autocomplete="current-password" required>
+    <button class="knopf" type="submit">Anmelden</button>
+    <p class="klein" style="margin-top:12px"><button type="button" class="link" id="vergessen">Passwort vergessen?</button></p>
+    <div class="meldung" id="mAnm" role="status"></div>
+  </form>
+
+  <form id="fReg" novalidate hidden>
+    <h1>Konto anlegen</h1>
+    <p class="note">Mit einem Konto lädt das Tool deine Fänge in deine eigene Auswertung und in die gemeinsame Auswertung aller Spieler.</p>
+    <label for="rName">Benutzername</label><input id="rName" type="text" maxlength="20" autocomplete="username" placeholder="3–20 Zeichen: Buchstaben, Ziffern, _ und -">
+    <div class="frei" id="rFrei" aria-live="polite"></div>
+    <label for="rMail">E-Mail-Adresse</label><input id="rMail" type="email" autocomplete="email">
+    <label for="rPw">Passwort (mindestens 10 Zeichen)</label><input id="rPw" type="password" autocomplete="new-password" minlength="10">
+    <label for="rPw2">Passwort wiederholen</label><input id="rPw2" type="password" autocomplete="new-password">
+    <label class="pruef"><input type="checkbox" id="rOk"><span>Ich stimme zu, dass meine Fangdaten (Fischart, Gewicht, Position, Tiefe, Zeit, Wetter, Silber, EP) unter meinem Benutzernamen gespeichert und <b>anonym zusammengefasst</b> in der Auswertung aller Spieler verwendet werden. Meine E-Mail-Adresse wird nie angezeigt. Ich kann mein Konto jederzeit samt aller Daten löschen. Näheres in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
+    <button class="knopf" type="submit">Konto anlegen</button>
+    <div class="meldung" id="mReg" role="status"></div>
+  </form>
+
+  <form id="fVerg" novalidate hidden>
+    <h1>Passwort zurücksetzen</h1>
+    <p class="note">Wir senden dir einen Link zum Festlegen eines neuen Passworts.</p>
+    <label for="vMail">E-Mail-Adresse</label><input id="vMail" type="email" autocomplete="email">
+    <button class="knopf" type="submit">Link senden</button>
+    <p class="klein" style="margin-top:12px"><button type="button" class="link" id="zurAnm">Zurück zur Anmeldung</button></p>
+    <div class="meldung" id="mVerg" role="status"></div>
+  </form>
+</section>
+
+<section class="karte schmal" id="boxNeuPw" hidden>
+  <h1>Neues Passwort festlegen</h1>
+  <form id="fNeu" novalidate>
+    <label for="nPw">Neues Passwort (mindestens 10 Zeichen)</label><input id="nPw" type="password" autocomplete="new-password">
+    <label for="nPw2">Wiederholen</label><input id="nPw2" type="password" autocomplete="new-password">
+    <button class="knopf" type="submit">Passwort speichern</button>
+    <div class="meldung" id="mNeu" role="status"></div>
+  </form>
+</section>
+
+<div id="boxKonto" hidden>
+ <section class="karte schmal">
+  <h1>Mein Konto</h1>
+  <p>Angemeldet als <b id="kName">–</b><br><span class="note" id="kMail"></span></p>
+  <div class="zeile"><a class="knopf" href="./">Meine Fänge ansehen</a><button class="knopf zweit" id="bAus" type="button">Abmelden</button></div>
+  <h3>Benutzername ändern</h3>
+  <div class="zeile"><input id="uName" type="text" maxlength="20" style="flex:1;min-width:160px"><button class="knopf zweit" id="bName" type="button" style="margin:0">Speichern</button></div>
+  <div class="frei" id="uFrei"></div><div class="meldung" id="mName" role="status"></div>
+  <h3>Passwort ändern</h3>
+  <div class="zeile"><input id="pPw" type="password" autocomplete="new-password" placeholder="Neues Passwort (mind. 10 Zeichen)" style="flex:1;min-width:160px"><button class="knopf zweit" id="bPw" type="button" style="margin:0">Speichern</button></div>
+  <div class="meldung" id="mPw" role="status"></div>
+  <h3>Tool verbinden</h3>
+  <p class="note">Im Tool meldest du dich mit derselben E-Mail-Adresse und demselben Passwort an (Fenster „anmelden“ beim ersten Start).</p>
+  <h3 style="color:var(--err)">Konto löschen</h3>
+  <p class="note">Löscht dein Konto und <b>alle</b> deine Fänge endgültig. Das lässt sich nicht rückgängig machen. Bereits berechnete Gesamtwerte aller Spieler ändern sich entsprechend.</p>
+  <div class="zeile"><input id="lText" type="text" placeholder="Zur Bestätigung LÖSCHEN eintippen" style="flex:1;min-width:160px"><button class="knopf gefahr" id="bDel" type="button" style="margin:0" disabled>Konto löschen</button></div>
+  <div class="meldung" id="mDel" role="status"></div>
+ </section>
+</div>
+<p class="note" id="keinCfg" hidden style="text-align:center">Keine Datenbank eingetragen (config.js fehlt oder ist leer).</p>
+</main>
+<div id="fuss"></div>
+<script src="config.js"></script>
+<script src="konto.js"></script>
+<script src="kopf.js"></script>
+<script>
+"use strict";
+OPTI.seite("konto");
+const $=id=>document.getElementById(id);
+function msg(id,art,text){const e=$(id);e.className="meldung "+art;e.textContent=text}
+function weg(id){const e=$(id);e.className="meldung";e.textContent=""}
+function zeige(was){["boxGast","boxNeuPw","boxKonto"].forEach(k=>$(k).hidden=(k!==was))}
+function formular(w){["fAnm","fReg","fVerg"].forEach(k=>$(k).hidden=(k!==w));$("rAnm").classList.toggle("an",w==="fAnm");$("rReg").classList.toggle("an",w==="fReg")}
+const NAME=/^[A-Za-z0-9_-]{3,20}$/;
+function pwFehler(a,b){if(a.length<10)return"Das Passwort braucht mindestens 10 Zeichen.";if(a!==b)return"Die beiden Passwörter sind nicht gleich.";return""}
+function sperre(btn,f){btn.disabled=true;return f().finally(()=>{btn.disabled=false})}
+
+async function profilZeigen(){
+  zeige("boxKonto");
+  try{const p=await KONTO.profil();
+    if(!p){zeige("boxGast");return}
+    $("kName").textContent=p.benutzername||"(noch ohne Namen)";$("kMail").textContent=p.email;$("uName").value=p.benutzername||"";
+    if(p.gesperrt)msg("mName","fehler","Dein Konto ist gesperrt. Bitte wende dich an admin@optifish4.com.");
+  }catch(e){msg("mName","fehler",e.message)}
+}
+async function start(){
+  if(!KONTO.konfiguriert){$("keinCfg").hidden=false;return}
+  const h=KONTO.hashLesen();
+  if(h&&h.fehler){zeige("boxGast");formular("fAnm");msg("mAnm","fehler",/expired|abgelaufen|invalid/i.test(h.fehler)?"Der Link ist abgelaufen oder wurde schon benutzt. Bitte neu anfordern.":h.fehler);return}
+  if(h&&h.typ==="recovery"){zeige("boxNeuPw");return}
+  if(h&&h.sitzung){await profilZeigen();return}
+  const s=await KONTO.sitzung();
+  if(s)await profilZeigen();else{zeige("boxGast");formular("fAnm")}
+}
+$("rAnm").onclick=()=>formular("fAnm");$("rReg").onclick=()=>formular("fReg");
+$("vergessen").onclick=()=>{$("vMail").value=$("aMail").value;formular("fVerg")};$("zurAnm").onclick=()=>formular("fAnm");
+
+$("fAnm").onsubmit=e=>{e.preventDefault();weg("mAnm");
+  const m=$("aMail").value.trim(),p=$("aPw").value;if(!m||!p){msg("mAnm","fehler","Bitte E-Mail und Passwort eingeben.");return}
+  sperre(e.submitter,async()=>{try{await KONTO.anmelden(m,p);$("aPw").value="";await profilZeigen()}catch(x){msg("mAnm","fehler",x.message)}})};
+
+let frTimer=0;
+function frei(inp,out){return()=>{clearTimeout(frTimer);const n=inp.value.trim();const o=$(out);
+  if(!n){o.textContent="";o.className="frei";return}
+  if(!NAME.test(n)){o.textContent="3–20 Zeichen: Buchstaben, Ziffern, _ und -";o.className="frei nein";return}
+  frTimer=setTimeout(async()=>{try{const f=await KONTO.benutzernameFrei(n);if(inp.value.trim()!==n)return;o.textContent=f?"✓ frei":"✗ nicht verfügbar";o.className="frei "+(f?"ok":"nein")}catch(_){o.textContent=""}},350)}}
+$("rName").oninput=frei($("rName"),"rFrei");$("uName").oninput=frei($("uName"),"uFrei");
+
+$("fReg").onsubmit=e=>{e.preventDefault();weg("mReg");
+  const n=$("rName").value.trim(),m=$("rMail").value.trim(),p=$("rPw").value;
+  if(!NAME.test(n)){msg("mReg","fehler","Benutzername: 3–20 Zeichen, nur Buchstaben, Ziffern, _ und -.");return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){msg("mReg","fehler","Bitte eine gültige E-Mail-Adresse eingeben.");return}
+  const pf=pwFehler(p,$("rPw2").value);if(pf){msg("mReg","fehler",pf);return}
+  if(!$("rOk").checked){msg("mReg","fehler","Bitte der Verarbeitung deiner Fangdaten zustimmen, sonst kann das Konto nicht angelegt werden.");return}
+  sperre(e.submitter,async()=>{try{
+    if(!(await KONTO.benutzernameFrei(n))){msg("mReg","fehler","Dieser Benutzername ist nicht verfügbar.");return}
+    const r=await KONTO.registrieren(m,p,n);
+    if(r.sofort){await profilZeigen();return}
+    $("fReg").reset();$("rFrei").textContent="";
+    msg("mReg","ok","Fast geschafft: Wir haben dir eine E-Mail geschickt. Bitte den Link darin anklicken, um die Adresse zu bestätigen. Sieh bitte auch im Spam-Ordner nach; die Mail kommt von admin@optifish4.com.");
+  }catch(x){msg("mReg","fehler",x.message)}})};
+
+$("fVerg").onsubmit=e=>{e.preventDefault();weg("mVerg");const m=$("vMail").value.trim();
+  if(!m){msg("mVerg","fehler","Bitte die E-Mail-Adresse eingeben.");return}
+  sperre(e.submitter,async()=>{try{await KONTO.passwortVergessen(m);msg("mVerg","ok","Falls es zu dieser Adresse ein Konto gibt, ist eine E-Mail mit dem Link unterwegs (auch im Spam-Ordner nachsehen).")}catch(x){msg("mVerg","fehler",x.message)}})};
+
+$("fNeu").onsubmit=e=>{e.preventDefault();weg("mNeu");const pf=pwFehler($("nPw").value,$("nPw2").value);if(pf){msg("mNeu","fehler",pf);return}
+  sperre(e.submitter,async()=>{try{await KONTO.passwortSetzen($("nPw").value);await profilZeigen()}catch(x){msg("mNeu","fehler",x.message)}})};
+
+$("bAus").onclick=async()=>{await KONTO.abmelden();zeige("boxGast");formular("fAnm")};
+$("bName").onclick=()=>{weg("mName");const n=$("uName").value.trim();if(!NAME.test(n)){msg("mName","fehler","3–20 Zeichen: Buchstaben, Ziffern, _ und -");return}
+  sperre($("bName"),async()=>{try{await KONTO.benutzernameAendern(n);msg("mName","ok","Benutzername geändert.");$("kName").textContent=n}catch(x){msg("mName","fehler",x.message)}})};
+$("bPw").onclick=()=>{weg("mPw");const p=$("pPw").value;if(p.length<10){msg("mPw","fehler","Das Passwort braucht mindestens 10 Zeichen.");return}
+  sperre($("bPw"),async()=>{try{await KONTO.passwortSetzen(p);$("pPw").value="";msg("mPw","ok","Passwort geändert.")}catch(x){msg("mPw","fehler",x.message)}})};
+$("lText").oninput=()=>{$("bDel").disabled=$("lText").value.trim().toUpperCase()!=="LÖSCHEN"&&$("lText").value.trim().toUpperCase()!=="LOESCHEN"};
+$("bDel").onclick=()=>{weg("mDel");sperre($("bDel"),async()=>{try{await KONTO.kontoLoeschen();zeige("boxGast");formular("fAnm");msg("mAnm","ok","Dein Konto und alle Fänge wurden gelöscht.")}catch(x){msg("mDel","fehler",x.message)}})};
+start();
+</script></body></html>
