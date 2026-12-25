@@ -5,7 +5,9 @@
   window.OPTI={seite:function(aktiv){
     const a=(k,h,t)=>'<a href="'+h+'"'+(aktiv===k?' class="an"':'')+'>'+t+'</a>';
     document.getElementById("kopf").innerHTML='<header class="kopf">'+WELLEN+'<div class="kopfinnen"><a class="logo" href="./" aria-label="OptiFish4">'+LOGO+'<div><div class="wort">Opti<b>Fish</b><i>4</i></div><div class="claim">Fangauswertung</div></div></a><nav class="hauptnav" id="hauptnav">'+a("meine","./","Meine Fänge")+a("spieler","spieler.html","Alle Spieler")+a("konto","konto.html","Konto")+'</nav></div></header>';
-    document.getElementById("fuss").innerHTML='<footer class="fuss"><span><b>OptiFish4</b> · inoffizielles Fan-Projekt, nicht von FishSoft oder den Entwicklern des Spiels betrieben, unterstützt oder genehmigt. „Russian Fishing 4“ ist ein Werk und eine Marke der jeweiligen Rechteinhaber.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="mailto:admin@optifish4.com">Kontakt</a></footer>';
+    var L="de";try{L=localStorage.getItem("optifish4_lang")||"de"}catch(e){}
+    const FT=L==="de"?{fan:'inoffizielles Fan-Projekt, nicht von FishSoft oder den Entwicklern des Spiels betrieben, unterstützt oder genehmigt. „Russian Fishing 4“ ist ein Werk und eine Marke der jeweiligen Rechteinhaber.',imp:"Impressum",ds:"Datenschutz",k:"Kontakt"}:{fan:'unofficial fan project, not operated, endorsed or approved by FishSoft or the developers of the game. “Russian Fishing 4” is a work and trademark of its respective owners.',imp:"Legal notice",ds:"Privacy",k:"Contact"};
+    document.getElementById("fuss").innerHTML='<footer class="fuss"><span><b>OptiFish4</b> · '+FT.fan+'</span><a href="impressum.html">'+FT.imp+'</a><a href="datenschutz.html">'+FT.ds+'</a><a href="mailto:admin@optifish4.com">'+FT.k+'</a></footer>';
     if(window.KONTO){KONTO.sitzung().then(function(s){const n=document.getElementById("hauptnav");if(s&&n){const k=n.querySelector('a[href="konto.html"]');if(k)k.textContent="Konto ✓"}}).catch(function(){})}
   }};
 })();

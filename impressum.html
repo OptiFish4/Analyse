@@ -3,13 +3,15 @@
 <title>OptiFish4 – Impressum</title><link rel="stylesheet" href="konto.css"></head><body>
 <div id="kopf"></div>
 <main><section class="karte">
+<p class="sprachwahl" style="text-align:right;margin:0 0 6px"><a href="#" data-l="de">Deutsch</a> · <a href="#" data-l="en">English</a></p>
+<div id="de" lang="de">
 <h1>Impressum</h1>
 <h3>Angaben gemäß § 5 DDG</h3>
 <p>Christian Hyna<br>Kamenzer Straße 52<br>01917 Kamenz<br>Deutschland</p>
 <h3>Kontakt</h3>
 <p>E-Mail: <a href="mailto:admin@optifish4.com">admin@optifish4.com</a></p>
 <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
-<p>[Vor- und Nachname, Anschrift wie oben]</p>
+<p>Christian Hyna, Anschrift wie oben</p>
 <h3>Art des Angebots</h3>
 <p>OptiFish4 ist ein privates, nicht kommerzielles Hobbyprojekt. Es wird kostenlos angeboten und enthält keine Werbung.</p>
 <h3>Inoffizielles Fan-Projekt</h3>
@@ -20,5 +22,30 @@
 <p>Für Inhalte externer Seiten, auf die verwiesen wird, sind ausschließlich deren Betreiber verantwortlich.</p>
 <h3>Datenschutz</h3>
 <p>Siehe <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+</div>
+<div id="en" lang="en" hidden>
+<h1>Legal notice</h1>
+<h3>Information pursuant to Section 5 DDG</h3>
+<p>Christian Hyna<br>Kamenzer Straße 52<br>01917 Kamenz<br>Germany</p>
+<h3>Contact</h3>
+<p>Email: <a href="mailto:admin@optifish4.com">admin@optifish4.com</a></p>
+<h3>Responsible for content pursuant to Section 18(2) MStV</h3>
+<p>Christian Hyna, address as above</p>
+<h3>Nature of the service</h3>
+<p>OptiFish4 is a private, non-commercial hobby project. It is offered free of charge and contains no advertising.</p>
+<h3>Unofficial fan project</h3>
+<p>OptiFish4 is an unofficial fan project. It is not operated, endorsed or approved by FishSoft or the developers of "Russian Fishing 4" and has no connection to them. "Russian Fishing 4", the name of the game and the associated logo are works and trademarks of their respective owners. The analyses on this site are based on catches that players recorded themselves. The fish images and animations are my own or AI-generated depictions, not game graphics.</p>
+<h3>Liability for content</h3>
+<p>The analyses are calculated from player data and may contain errors or inaccuracies (for example in the automatic position and silver estimates). No guarantee is given for correctness, completeness or timeliness.</p>
+<h3>Liability for links</h3>
+<p>The operators of external sites that are linked to are solely responsible for their content.</p>
+<h3>Privacy</h3>
+<p>See the <a href="datenschutz.html">Privacy Policy</a>.</p>
+</div>
 </section></main><div id="fuss"></div>
+<script>(function(){var l="de";try{l=localStorage.getItem("optifish4_lang")||"de"}catch(e){}
+var q=(location.search.match(/[?&]lang=(\w+)/)||[])[1];if(q)l=q;
+var TD=document.title,TE=TD.replace("Datenschutzerklärung","Privacy Policy").replace("Impressum","Legal notice");
+function z(x){x=x==="de"?"de":"en";document.getElementById("de").hidden=x!=="de";document.getElementById("en").hidden=x!=="en";document.documentElement.lang=x;document.title=x==="de"?TD:TE}
+document.querySelectorAll(".sprachwahl a").forEach(function(a){a.onclick=function(e){e.preventDefault();z(a.dataset.l)}});z(l)})();</script>
 <script src="kopf.js"></script><script>OPTI.seite("")</script></body></html>
