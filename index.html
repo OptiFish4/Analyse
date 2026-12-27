@@ -543,18 +543,34 @@ function statusZeigen(){
   else e.textContent=t("st_"+s.k);
 }
 function standSetzen(){$("stand").textContent=STAND?t("st_letzter")+STAND.toLocaleString(LOC()):""}
-function fischOptionen(){
-  const sel=$("fFisch"),alt=sel.value;
-  const arten=[...new Set([...ARTEN,...ANZ.keys()])].sort((a,b)=>fn(a).localeCompare(fn(b),LOC()));
-  sel.innerHTML=`<option value="">${t("alleFische")}</option>`+arten.map(a=>`<option value="${esc(a)}">${esc(fn(a))}${ANZ.get(a)?` (${ANZ.get(a)})`:""}</option>`).join("");
+
+function optHtml(sel,html){if(sel.dataset.h!==html){const alt=sel.value;sel.innerHTML=html;sel.dataset.h=html;sel.value=alt}}
+function fischOptionen(){   // nur Arten, die mit den anderen Filtern (Datum, Montageart, Position) gefangen wurden
+  const sel=$("fFisch"),alt=sel.value,n=new Map();
+  auswahl("fisch").forEach(x=>{if(x.fisch)n.set(x.fisch,(n.get(x.fisch)||0)+1)});
+  const andere=!!($("fVon").value||$("fBis").value||$("fArt").value||$("fPos").value!=="alle");
+  let arten=andere?[...n.keys()]:[...new Set([...ARTEN,...ANZ.keys()])];
+  if(alt&&!arten.includes(alt))arten.push(alt);
+  arten.sort((a,b)=>fn(a).localeCompare(fn(b),LOC()));
+  optHtml(sel,`<option value="">${t("alleFische")}</option>`+arten.map(a=>`<option value="${esc(a)}">${esc(fn(a))}${andere||n.get(a)?` (${n.get(a)||0})`:""}</option>`).join(""));
   sel.value=alt;
 }
-function artOptionen(){
+function artOptionen(){     // nur Montagearten, die mit den anderen Filtern (Datum, Fischart, Position) vorkommen
   const sel=$("fArt"),alt=sel.value,n=new Map();
-  ALLE.forEach(x=>{if(x.montageart)n.set(x.montageart,(n.get(x.montageart)||0)+1)});
-  sel.innerHTML=`<option value="">${t("alleMontagen")}</option>`+[...n.keys()].sort((a,b)=>a.localeCompare(b,LOC())).map(a=>`<option value="${esc(a)}">${esc(a)} (${n.get(a)})</option>`).join("");
-  sel.value=n.has(alt)?alt:"";
+  auswahl("art").forEach(x=>{if(x.montageart)n.set(x.montageart,(n.get(x.montageart)||0)+1)});
+  if(alt&&!n.has(alt))n.set(alt,0);
+  optHtml(sel,`<option value="">${t("alleMontagen")}</option>`+[...n.keys()].sort((a,b)=>a.localeCompare(b,LOC())).map(a=>`<option value="${esc(a)}">${esc(a)} (${n.get(a)})</option>`).join(""));
+  sel.value=alt;
 }
+function posOptionen(){     // Positionsfilter: nur Auswahlen, die mit den anderen Filtern Fänge liefern
+  const sel=$("fPos"),alt=sel.value,L=auswahl("pos");
+  const z={alle:L.length,manuell:L.filter(x=>x.position&&x.position_quelle==="manuell").length,gesetzt:L.filter(x=>x.position).length};
+  [...sel.options].forEach(o=>{
+    o.textContent=t({alle:"alleFaenge",manuell:"manuell",gesetzt:"gesetzt"}[o.value])+" ("+z[o.value]+")";
+    o.hidden=z[o.value]===0&&o.value!==alt;
+  });
+}
+function optionenAktual(){fischOptionen();artOptionen();posOptionen()}
 function statisch(){
   document.documentElement.lang=LANG;document.title=t("title");
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
@@ -596,8 +612,10 @@ async function laden(){
 }
 
 /* ---------- Filter / Kennzahlen ---------- */
-function auswahl(ohneFisch){
-  const von=$("fVon").value,bis=$("fBis").value,fi=$("fFisch").value,po=$("fPos").value,ma=$("fArt").value;
+function auswahl(ohne){
+  // ohne: true/"fisch" = Fischfilter weglassen, "art" = Montageart weglassen, "pos" = Positionsfilter weglassen
+  const ohneFisch=ohne===true||ohne==="fisch";
+  const von=$("fVon").value,bis=$("fBis").value,fi=$("fFisch").value,po=ohne==="pos"?"alle":$("fPos").value,ma=ohne==="art"?"":$("fArt").value;
   return ALLE.filter(x=>{
     const tag=x.zeit?new Date(x.zeit).toLocaleDateString("sv-SE"):"";
     if(von&&tag<von)return false;if(bis&&tag>bis)return false;
@@ -658,6 +676,7 @@ function tabelle(el,kopf,zeilen,opt){
 }
 
 function zeichnen(){
+  optionenAktual();
   const L=auswahl(),M=mass(L);
   {const pl=posLabels(L);Object.assign(POSNAME,pl.lang);Object.assign(POSKURZ,pl.kurz)}
   // Kennzahlen
