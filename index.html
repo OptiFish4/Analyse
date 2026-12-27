@@ -817,8 +817,8 @@ $("fReset").onclick=()=>{["fVon","fBis","fFisch","fArt"].forEach(i=>$(i).value="
 $("tFisch").addEventListener("click",e=>{const a=e.target.closest("a.artlink");if(!a)return;e.preventDefault();$("fFisch").value=a.dataset.art;zeichnen();steckbriefe()});
 statisch();
 /* ---------- Besucherzähler: zählt nur Seitenaufrufe (keine Cookies, keine IP, keine Kennung); die Zahl kommt aus Supabase ---------- */
-let BESUCHER=null;
-function besucherZeigen(){const e=$("zaehler");if(e)e.textContent=BESUCHER===null?"":t("besucher")+": "+BESUCHER.toLocaleString(LOC())}
+var BESUCHER=null;
+function besucherZeigen(){const e=$("zaehler");if(e)e.textContent=BESUCHER==null?"":t("besucher")+": "+BESUCHER.toLocaleString(LOC())}
 (async()=>{
   try{
     if(!CFG.url||!CFG.anon||/[?&]demo/.test(location.search)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
