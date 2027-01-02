@@ -55,6 +55,10 @@ th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--grid);white
 th:first-child,td:first-child,.l{text-align:left}
 .perle{display:inline-block;width:15px;height:15px;border-radius:50%;box-shadow:inset -1px -2px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.25);margin-right:3px;vertical-align:-3px}
 .teil{display:inline-block;width:16px;height:16px;margin-right:3px;vertical-align:-4px;overflow:visible}.koedericon{width:22px;height:16px;margin-right:4px;vertical-align:-4px}
+.fangd{background:color-mix(in srgb,var(--surf) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px}
+.fangd h3{margin:0 22px 2px 0;font-size:15px}.fangd .x{position:absolute;right:8px;top:6px;border:0;background:transparent;font-size:18px;line-height:1;color:var(--tx2);cursor:pointer;padding:2px 6px}
+.fangd{position:relative}.fangd dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}.fangd dt{color:var(--tx2)}.fangd dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.fangd .gross{font-size:18px;font-weight:600}
 .perle.u{background:repeating-linear-gradient(45deg,#bbb 0 3px,#eee 3px 6px)}
 th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .scroll{overflow:auto;max-height:420px}
@@ -72,8 +76,9 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .sbzahlen b{display:block;font-size:20px;font-weight:600}.sbzahlen span{font-size:11px;color:var(--tx2)}
 .sb ol{margin:0;padding-left:18px}.sb li{margin:1px 0}.mut{color:var(--tx2);font-size:12px}.sbwet{font-size:13px}
 #sbSuche{width:220px}
-.rahmen{display:grid;grid-template-columns:330px minmax(0,1fr) 190px;gap:14px;align-items:start}
-.links,.menue{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.rahmen{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;gap:14px;align-items:start}
+.links,.rechts{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.rechts{display:flex;flex-direction:column;gap:10px}
 .links .sb{margin:0}
 .links .leer{border:1px dashed var(--line);border-radius:10px;padding:40px 14px;text-align:center;color:var(--tx2);font-size:15px}
 .menue{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -85,7 +90,7 @@ th{color:var(--tx2);font-weight:500;cursor:pointer;user-select:none}
 .mitte .grid.einzeln{grid-template-columns:minmax(0,1fr)}
 .card.weg{display:none}
 a.artlink{color:var(--ocean);cursor:pointer;text-decoration:none}a.artlink:hover{text-decoration:underline}
-@media (max-width:1100px){.rahmen{grid-template-columns:minmax(0,1fr)}.links,.menue{position:static;max-height:none}.menue{order:1;display:flex;flex-wrap:wrap;gap:4px}.menue h2{width:100%}.menue button{width:auto}.links{order:2}.mitte{order:3}}
+@media (max-width:1100px){.rahmen{grid-template-columns:minmax(0,1fr)}.links,.rechts{position:static;max-height:none}.rechts{order:1}.menue{display:flex;flex-wrap:wrap;gap:4px}.menue h2{width:100%}.menue button{width:auto}.links{order:2}.mitte{order:3}}
 .kontonav{margin-left:auto;display:flex;gap:6px;position:relative;z-index:2}.kontonav a{color:#fff;text-decoration:none;background:#ffffff14;border:1px solid #ffffff40;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600}.kontonav a:hover{background:#ffffff2e}.kontonav a.an{background:#ffffff2e}
 .sprachen{margin-left:0;display:flex;gap:4px;position:relative;z-index:2}
 .sprachen button{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;letter-spacing:.04em}
@@ -167,7 +172,7 @@ footer.fuss{color:var(--tx)}
  <section data-ansicht="liste" class="card breit"><h2 data-i="a_liste">Fangliste</h2><div class="note" data-i="note_liste">Klick auf eine Spaltenüberschrift sortiert. Die neuesten 300 Fänge der Auswahl.</div><div class="scroll" id="tListe"></div></section>
 </div>
  </div>
- <nav class="menue" id="menue"><h2>Darstellung</h2></nav>
+ <div class="rechts"><nav class="menue" id="menue"><h2>Darstellung</h2></nav><div class="fangd" id="fangDetail" hidden></div></div>
 </div>
 </main>
 <footer class="fuss"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -814,6 +819,25 @@ function rate(){
 // Oben links (Pixel 35,33) = 001:994, unten rechts (Pixel 865,863) = 996:000 (x:y, y waechst nach Norden).
 const KARTE={datei:"karte.jpg",breite:904,hoehe:896,px0:35,py0:33,px1:865,py1:863,x0:1,x1:996,y0:994,y1:0};
 function koordPixel(x,y){return[KARTE.px0+(x-KARTE.x0)/(KARTE.x1-KARTE.x0)*(KARTE.px1-KARTE.px0),KARTE.py0+(y-KARTE.y0)/(KARTE.y1-KARTE.y0)*(KARTE.py1-KARTE.py0)]}
+let FANGSEL=null;   // Id des auf der Karte angeklickten Fangs
+function fangDetail(x){
+  const el=$("fangDetail");if(!el)return;
+  if(!x){el.hidden=true;el.innerHTML="";return}
+  const z=(k,v)=>v==null||v===""?"":`<dt>${k}</dt><dd>${v}</dd>`,kat=KAT(x);
+  const pos=x.position?esc(POSNAME0[x.position]||x.position)+(x.position_quelle==="auto"?" *":""):"";
+  el.hidden=false;
+  el.innerHTML=`<button class="x" type="button" aria-label="×" id="fangX">×</button><h3>${esc(fn(x.fisch))}</h3>
+   <div>${kat?katIcon(kat,16)+t("kat"+kat):""}</div>
+   <dl>${z(t("th_zeit"),x.zeit?new Date(x.zeit).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"}):"")}
+   ${z(t("th_gewicht"),x.gewicht_g>0?kg(x.gewicht_g):"")}${z("Länge",x.laenge?esc(x.laenge):"")}
+   ${z(t("th_ep"),x.ep!=null?fmt(x.ep):"")}${z(t("th_silber"),x.silber!=null?fmt(x.silber)+(x.silber_ungenau?" ?":""):"")}
+   ${z(t("th_pos"),pos)}${z(t("th_tiefe"),x.tiefe_m!=null?x.tiefe_m+" "+t("u_m"):"")}${z(t("tip_koord"),esc(x.koordinaten||""))}
+   ${z(t("th_std"),x.stunde!=null?t("uhrFmt",{h:String(x.stunde).padStart(2,"0")}):"")}${z(t("th_wetter"),x.wetter?esc(wn(x.wetter)):"")}
+   ${z("Wind",x.wind?esc(x.wind):"")}${z("°C",x.temperatur!=null?fmt(x.temperatur,1):"")}
+   ${z(t("th_koeder"),x.koeder?koederIcon(x.koeder)+esc(x.koeder):"")}${z(t("th_haken"),x.haken?esc(x.haken):"")}
+   ${z(t("th_perlen"),x.perlen&&x.perlen.length?perlenHtml(x.perlen):"")}${z(t("montageart"),x.montageart?esc(x.montageart):"")}</dl>`;
+  $("fangX").onclick=()=>{FANGSEL=null;fangDetail(null);if(window.KARTE_NEU)window.KARTE_NEU()};
+}
 function karte(L){
   const el=$("cKarte");
   const pkt=L.map(x=>{const m=/^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(x.koordinaten||"");return m?{x,p:koordPixel(+m[1],+m[2]),k:x.koordinaten}:null}).filter(Boolean);
@@ -833,14 +857,17 @@ function karte(L){
     svg.innerHTML=`<image href="${KARTE.datei}" x="0" y="0" width="${KARTE.breite}" height="${KARTE.hoehe}"/>`+
       pkt.filter(q=>q.p[0]>=V.x-r&&q.p[0]<=V.x+V.w+r&&q.p[1]>=V.y-r&&q.p[1]<=V.y+V.h+r).map(q=>{
         const cx=q.p[0].toFixed(1),cy=q.p[1].toFixed(1),k=KAT(q.x),rr=(r*1.65).toFixed(2);
+        const sel=FANGSEL!=null&&q.x.id===FANGSEL?`<circle cx="${cx}" cy="${cy}" r="${(r*2.5).toFixed(2)}" fill="none" stroke="#fff" stroke-width="${(r*.7).toFixed(2)}" pointer-events="none"/><circle cx="${cx}" cy="${cy}" r="${(r*2.5).toFixed(2)}" fill="none" stroke="#e8590c" stroke-width="${(r*.4).toFixed(2)}" pointer-events="none"/>`:"";
         // Trophäe: schwarzer Ring um die Markierung (mit hellem Saum, damit er auf dunklem Kartengrund sichtbar bleibt); Seltene Trophäe: zusätzlich schwarzer Punkt in der Mitte
         const ring=k>=2?`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${(r*.7).toFixed(2)}" pointer-events="none"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#000" stroke-width="${(r*.34).toFixed(2)}" pointer-events="none"/>`:"";
         const punkt=k===3?`<circle cx="${cx}" cy="${cy}" r="${(r*.36).toFixed(2)}" fill="#000" pointer-events="none"/>`:"";
-        return ring+`<circle data-i="${pkt.indexOf(q)}" cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="${farbe(+q.x.gewicht_g)}" fill-opacity=".95" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`+punkt}).join("");
-    svg.querySelectorAll("circle[data-i]").forEach(c=>{const q=pkt[+c.dataset.i],x=q.x;
+        return sel+ring+`<circle data-i="${pkt.indexOf(q)}" cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="${farbe(+q.x.gewicht_g)}" fill-opacity=".95" stroke="#fff" stroke-opacity=".9" stroke-width="${(r/4).toFixed(2)}"/>`+punkt}).join("");
+    svg.querySelectorAll("circle[data-i]").forEach(c=>{c.style.cursor="pointer";const q=pkt[+c.dataset.i],x=q.x;
       c.onmousemove=e=>tipShow(e,`<b>${esc(fn(x.fisch))}</b> ${kg(x.gewicht_g)}<br>${x.zeit?new Date(x.zeit).toLocaleString(LOC(),{dateStyle:"short",timeStyle:"short"}):""}${KAT(x)?`<br>${t("tip_kat")}: ${t("kat"+KAT(x))}`:""}<br>${t("tip_koord")} ${esc(q.k)}<br>${t("tip_tiefe")} ${x.tiefe_m??"–"} ${t("u_m")}<br>${t("tip_koeder")}: ${x.koeder?esc(x.koeder):"–"}${x.perlen&&x.perlen.length?" "+perlenHtml(x.perlen):""}`);
       c.onmouseleave=tipHide});
   }
+  window.KARTE_NEU=()=>zeichnen();
+  {const a=FANGSEL!=null?pkt.find(q=>q.x.id===FANGSEL):null;if(a)fangDetail(a.x);else if(FANGSEL!=null){FANGSEL=null;fangDetail(null)}}
   let wartet=false;const plan=()=>{if(wartet)return;wartet=true;setTimeout(()=>{wartet=false;zeichnen()},16)};
   const begrenzen=()=>{V.x=Math.min(Math.max(V.x,0),KARTE.breite-V.w);V.y=Math.min(Math.max(V.y,0),KARTE.hoehe-V.h)};
   svg.addEventListener("wheel",e=>{          // Mausrad: zoomen um die Mausposition
@@ -856,7 +883,12 @@ function karte(L){
   svg.addEventListener("pointermove",e=>{if(!zug)return;tipHide();const rc=svg.getBoundingClientRect();
     V.x=zug.x-(e.clientX-zug.sx)/rc.width*V.w;V.y=zug.y-(e.clientY-zug.sy)/rc.height*V.h;begrenzen();plan()});
   const ende=()=>{zug=null;svg.classList.remove("zieht")};
-  svg.addEventListener("pointerup",ende);svg.addEventListener("pointercancel",ende);
+  svg.addEventListener("pointerup",e=>{   // kaum bewegt = Klick: Fang unter dem Zeiger anzeigen
+    const kl=zug&&Math.hypot(e.clientX-zug.sx,e.clientY-zug.sy)<5;ende();
+    if(!kl)return;const c=document.elementFromPoint(e.clientX,e.clientY);
+    if(c&&c.dataset&&c.dataset.i!=null&&pkt[+c.dataset.i]){FANGSEL=pkt[+c.dataset.i].x.id;fangDetail(pkt[+c.dataset.i].x);zeichnen()}
+    else if(FANGSEL!=null){FANGSEL=null;fangDetail(null);zeichnen()}
+  });svg.addEventListener("pointercancel",ende);
   svg.addEventListener("dblclick",()=>{Object.assign(V,V0);plan()});   // Doppelklick: Ausgangsansicht
   zeichnen();
 }
